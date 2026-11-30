@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+/*
+ * Design tokens. Dark-first: a violet-tinted near-black base, violet primary,
+ * rose highlight for urgency (countdown, sold out). Seat tiers bring their own
+ * colours from the API (VIP rose, Premium amber, Standard cyan).
+ */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+
+  --color-bg: #0b0a14;
+  --color-surface: #13121f;
+  --color-surface-2: #1a1929;
+  --color-surface-3: #232236;
+  --color-line: #2c2b42;
+  --color-line-strong: #3d3b5a;
+  --color-fg: #f5f4fb;
+  --color-muted: #a3a1bd;
+  --color-subtle: #74728f;
+
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-primary-soft: #a78bfa;
+  --color-highlight: #f43f5e;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-seat-taken: #34324b;
+
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-glow: 0 10px 40px -12px rgb(124 58 237 / 0.55);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(124 58 237 / 0.45);
+  }
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #c4b5fd 0%, #a78bfa 35%, #f472b6 70%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-hero {
+  background:
+    radial-gradient(60% 80% at 15% 10%, rgb(124 58 237 / 0.45), transparent 60%),
+    radial-gradient(50% 70% at 85% 20%, rgb(236 72 153 / 0.32), transparent 60%),
+    radial-gradient(40% 60% at 50% 100%, rgb(244 63 94 / 0.18), transparent 70%), var(--color-bg);
+}
+
+@utility surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
