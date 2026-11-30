@@ -5,6 +5,7 @@ import { PrismaModule } from './database/prisma.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.controller';
+import { SessionsModule } from './modules/sessions/sessions.module';
 
 /** Modular monolith (ADR-003): one deployable, one module per business capability. */
 @Module({
@@ -15,6 +16,7 @@ import { HealthModule } from './modules/health/health.controller';
     HealthModule,
     AuthModule,
     CatalogModule,
+    SessionsModule,
   ],
 })
 export class AppModule {}
