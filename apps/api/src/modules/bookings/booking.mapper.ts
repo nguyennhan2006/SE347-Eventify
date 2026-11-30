@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { BookingDto } from '@eventify/contracts';
-import { effectiveBookingStatus } from '../../common/booking-rules';
+import { effectiveBookingStatus, orderTotals } from '../../common/booking-rules';
 import { sectionName, seatCode, toEventRef, toSessionRef, venueLayout } from '../../common/mappers';
 
 export const bookingInclude = {
@@ -11,7 +11,11 @@ export const bookingInclude = {
 
 export type BookingWithDetails = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
 
-export function toBookingDto(b: BookingWithDetails, now: Date): BookingDto {
+export function toBookingDto(
+  b: BookingWithDetails,
+  now: Date,
+  serviceFeePerTicket: number,
+): BookingDto {
   const layout = venueLayout(b.session.venue);
   const items = b.items
     .map(({ sessionSeat, sessionSeatId, unitPrice }) => ({
@@ -33,7 +37,10 @@ export function toBookingDto(b: BookingWithDetails, now: Date): BookingDto {
     id: b.id,
     status: effectiveBookingStatus(b, now),
     expiresAt: b.expiresAt.toISOString(),
-    totalAmount: b.totalAmount,
+    ...orderTotals(
+      items.map((i) => i.unitPrice),
+      serviceFeePerTicket,
+    ),
     currency: 'VND',
     items,
     event: toEventRef(b.session.event),

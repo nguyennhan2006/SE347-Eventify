@@ -195,6 +195,7 @@ export interface SeatMapDto {
   seats: SeatDto[];
   maxSeatsPerBooking: number;
   holdMinutes: number;
+  serviceFeePerTicket: number;
   activeBookingId: string | null;
 }
 
@@ -230,6 +231,10 @@ export interface BookingDto {
   id: string;
   status: BookingStatus;
   expiresAt: string;
+  /** Sum of seat prices. */
+  subtotal: number;
+  /** Per-ticket service fee x number of seats (same rule the order uses). */
+  serviceFee: number;
   totalAmount: number;
   currency: 'VND';
   items: BookingItemDto[];

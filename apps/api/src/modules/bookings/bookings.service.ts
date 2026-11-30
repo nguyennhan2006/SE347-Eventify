@@ -125,7 +125,7 @@ export class BookingsService {
       include: bookingInclude,
     });
     if (!booking || booking.userId !== userId) throw notFound('Booking');
-    return toBookingDto(booking, new Date());
+    return toBookingDto(booking, new Date(), this.config.serviceFeePerTicket);
   }
 
   /** Releases a hold early (user pressed "change seats"). Idempotent. */

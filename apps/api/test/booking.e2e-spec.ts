@@ -165,7 +165,8 @@ describe('Booking (e2e)', () => {
     const auth = { Authorization: `Bearer ${token}` };
     const booking = await hold(token, [seatIds[1], seatIds[2]]);
     expect(booking.status).toBe(201);
-    expect(booking.body.data.totalAmount).toBe(200_000);
+    expect(booking.body.data.subtotal).toBe(200_000);
+    expect(booking.body.data.totalAmount).toBe(220_000);
 
     const order = await http()
       .post(url('/orders'))

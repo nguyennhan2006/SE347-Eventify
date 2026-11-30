@@ -86,6 +86,7 @@ export class SessionsService {
       seats,
       maxSeatsPerBooking: this.config.maxSeatsPerBooking,
       holdMinutes: this.config.holdMinutes,
+      serviceFeePerTicket: this.config.serviceFeePerTicket,
       activeBookingId: activeBooking?.id ?? null,
     };
   }
