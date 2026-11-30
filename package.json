@@ -1,0 +1,27 @@
+{
+  "name": "eventify",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Event discovery & ticket booking platform (SE347 course project)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @eventify/web",
+    "dev:api": "npm run start:dev -w @eventify/api",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run prisma:migrate -w @eventify/api",
+    "db:seed": "npm run prisma:seed -w @eventify/api",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
