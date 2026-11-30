@@ -3,6 +3,7 @@ import { CoreAuthModule } from './common/core-auth.module';
 import { AppConfigModule } from './config/app-config';
 import { PrismaModule } from './database/prisma.service';
 import { AuthModule } from './modules/auth/auth.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.controller';
 import { SessionsModule } from './modules/sessions/sessions.module';
@@ -17,6 +18,7 @@ import { SessionsModule } from './modules/sessions/sessions.module';
     AuthModule,
     CatalogModule,
     SessionsModule,
+    BookingsModule,
   ],
 })
 export class AppModule {}
