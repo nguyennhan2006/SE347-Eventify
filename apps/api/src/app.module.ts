@@ -3,6 +3,7 @@ import { CoreAuthModule } from './common/core-auth.module';
 import { AppConfigModule } from './config/app-config';
 import { PrismaModule } from './database/prisma.service';
 import { AuthModule } from './modules/auth/auth.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.controller';
 
 /** Modular monolith (ADR-003): one deployable, one module per business capability. */
@@ -13,6 +14,7 @@ import { HealthModule } from './modules/health/health.controller';
     CoreAuthModule,
     HealthModule,
     AuthModule,
+    CatalogModule,
   ],
 })
 export class AppModule {}
