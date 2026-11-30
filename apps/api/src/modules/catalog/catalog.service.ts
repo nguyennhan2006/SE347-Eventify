@@ -29,6 +29,12 @@ function dateBoundary(value: string, edge: 'start' | 'end'): Date {
   return new Date(value);
 }
 
+/**
+ * Vietnamese alphabetical order. The database collation puts accented capitals such as
+ * "Âm nhạc" and "Đà Nẵng" after Z, so short lists are re-sorted here.
+ */
+const viCollator = new Intl.Collator('vi');
+
 @Injectable()
 export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
@@ -38,12 +44,9 @@ export class CatalogService {
       orderBy: { name: 'asc' },
       include: { _count: { select: { events: { where: { status: 'PUBLISHED' } } } } },
     });
-    return categories.map((c) => ({
-      id: c.id,
-      slug: c.slug,
-      name: c.name,
-      eventCount: c._count.events,
-    }));
+    return categories
+      .map((c) => ({ id: c.id, slug: c.slug, name: c.name, eventCount: c._count.events }))
+      .sort((a, b) => viCollator.compare(a.name, b.name));
   }
 
   async cities(): Promise<string[]> {
@@ -53,7 +56,7 @@ export class CatalogService {
       select: { city: true },
       orderBy: { city: 'asc' },
     });
-    return venues.map((v) => v.city);
+    return venues.map((v) => v.city).sort(viCollator.compare);
   }
 
   async listEvents(query: ListEventsQueryDto): Promise<Paginated<EventSummaryDto>> {
