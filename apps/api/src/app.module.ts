@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.controller';
+import { OrdersModule } from './modules/orders/orders.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 
 /** Modular monolith (ADR-003): one deployable, one module per business capability. */
@@ -19,6 +20,7 @@ import { SessionsModule } from './modules/sessions/sessions.module';
     CatalogModule,
     SessionsModule,
     BookingsModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}
