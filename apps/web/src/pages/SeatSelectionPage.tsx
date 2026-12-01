@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { useMe } from '@/api/auth';
 import { useHoldSeats, useSeatMap } from '@/api/booking';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { EmptyState, PageSpinner } from '@/components/ui/misc';
 import { Stepper } from '@/components/ui/stepper';
@@ -242,7 +243,7 @@ export function SeatSelectionPage() {
           <div className="min-w-0">
             <p className="text-xs text-muted">{count} ghế</p>
             <p className="font-display text-lg font-extrabold tabular-nums">
-              {formatVnd(summary.total)}
+              <AnimatedNumber value={summary.total} format={formatVnd} />
             </p>
           </div>
           <div className="ml-auto w-48">{cta}</div>

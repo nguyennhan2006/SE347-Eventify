@@ -1,7 +1,10 @@
 import { Armchair, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import type { ReactNode } from 'react';
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber';
+import { cn } from '@/lib/cn';
 import { formatVnd } from '@/lib/format';
+import { TRANSITION } from '@/lib/motion';
 import type { SeatDto } from '@eventify/contracts';
 import type { SelectionSummary } from './selection';
 
@@ -30,9 +33,18 @@ export function SelectionPanel({
         <h2 id="selection-title" className="text-lg font-bold">
           Ghế đã chọn
         </h2>
-        <span className="rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-muted">
+        <m.span
+          key={count}
+          initial={count > 0 ? { scale: 0.75 } : false}
+          animate={{ scale: 1 }}
+          transition={TRANSITION.pop}
+          className={cn(
+            'rounded-full px-2.5 py-1 text-xs font-semibold transition-colors',
+            count > 0 ? 'bg-primary/20 text-primary-soft' : 'bg-surface-3 text-muted',
+          )}
+        >
           {count}/{max}
-        </span>
+        </m.span>
       </div>
 
       {count === 0 ? (
@@ -46,7 +58,7 @@ export function SelectionPanel({
         <ul className="mt-4 flex flex-col gap-2" aria-live="polite">
           <AnimatePresence initial={false}>
             {summary.lines.map(({ seat, ticketType }) => (
-              <motion.li
+              <m.li
                 key={seat.id}
                 layout
                 initial={{ opacity: 0, x: 12 }}
@@ -81,7 +93,7 @@ export function SelectionPanel({
                 >
                   <X className="size-4" aria-hidden />
                 </button>
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
         </ul>
@@ -99,7 +111,7 @@ export function SelectionPanel({
         <div className="flex items-baseline justify-between pt-1">
           <dt className="font-semibold">Tổng cộng</dt>
           <dd className="font-display text-2xl font-extrabold tabular-nums">
-            {formatVnd(summary.total)}
+            <AnimatedNumber value={summary.total} format={formatVnd} />
           </dd>
         </div>
       </dl>

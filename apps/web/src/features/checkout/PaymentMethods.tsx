@@ -1,6 +1,9 @@
 import type { PaymentMethod } from '@eventify/contracts';
 import { CreditCard, QrCode, Wallet, type LucideIcon } from 'lucide-react';
+import { m as motionM } from 'motion/react';
+import { useId } from 'react';
 import { cn } from '@/lib/cn';
+import { TRANSITION } from '@/lib/motion';
 
 const METHODS: {
   value: PaymentMethod;
@@ -42,6 +45,7 @@ export function PaymentMethods({
   onChange: (method: PaymentMethod) => void;
   name: string;
 }) {
+  const highlightId = useId();
   return (
     <div
       role="radiogroup"
@@ -54,12 +58,19 @@ export function PaymentMethods({
           <label
             key={m.value}
             className={cn(
-              'flex cursor-pointer flex-col gap-2 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-soft',
-              checked
-                ? 'border-primary bg-primary/10'
-                : 'border-line bg-surface-2 hover:border-line-strong',
+              'relative isolate flex cursor-pointer flex-col gap-2 rounded-2xl border bg-surface-2 p-4 transition-[border-color,scale] duration-150 active:scale-[0.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-soft',
+              checked ? 'border-transparent' : 'border-line hover:border-line-strong',
             )}
           >
+            {/* The highlight slides between cards instead of blinking off and on. */}
+            {checked && (
+              <motionM.span
+                layoutId={highlightId}
+                transition={TRANSITION.layout}
+                className="absolute -inset-px -z-10 rounded-2xl border border-primary bg-primary/10"
+                aria-hidden
+              />
+            )}
             <input
               type="radio"
               name={name}
@@ -77,7 +88,7 @@ export function PaymentMethods({
               </span>
               <span
                 className={cn(
-                  'size-4 rounded-full border-2',
+                  'size-4 rounded-full border-2 transition-all duration-200',
                   checked
                     ? 'border-primary bg-primary ring-2 ring-primary/30 ring-offset-2 ring-offset-surface'
                     : 'border-line-strong',

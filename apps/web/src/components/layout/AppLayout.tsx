@@ -1,9 +1,11 @@
 import { Compass, LogOut, Ticket, UserRound } from 'lucide-react';
+import { m } from 'motion/react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useLogout, useMe } from '@/api/auth';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { TRANSITION } from '@/lib/motion';
 import { errorMessage } from '@/lib/errors';
 
 export function Logo({ className }: { className?: string }) {
@@ -141,6 +143,7 @@ function Footer() {
 }
 
 export function AppLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -151,7 +154,15 @@ export function AppLayout() {
       </a>
       <Header />
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* Opacity only: a transform here would break position:fixed bars inside pages. */}
+        <m.div
+          key={pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={TRANSITION.base}
+        >
+          <Outlet />
+        </m.div>
       </main>
       <Footer />
       <ScrollRestoration />

@@ -1,5 +1,5 @@
 import { Check, Clock, SearchX, Ticket } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { useParams } from 'react-router';
 import { useOrder } from '@/api/booking';
 import { ButtonLink } from '@/components/ui/button';
@@ -48,14 +48,14 @@ export function OrderPage() {
       </div>
 
       <section className="mt-8 flex flex-col items-center text-center">
-        <motion.span
+        <m.span
           initial={{ scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 260, damping: 16 }}
           className="grid size-20 place-items-center rounded-full bg-success/15 ring-8 ring-success/10"
         >
           <Check className="size-10 text-success" strokeWidth={3} aria-hidden />
-        </motion.span>
+        </m.span>
         <h1 className="mt-6 text-3xl font-extrabold sm:text-4xl">Đặt vé thành công!</h1>
         <p className="mt-3 max-w-xl text-muted">
           Vé điện tử đã sẵn sàng. Đưa mã QR cho nhân viên soát vé tại cửa{' '}
@@ -83,14 +83,14 @@ export function OrderPage() {
         </h2>
         <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {order.tickets.map((t, i) => (
-            <motion.div
+            <m.div
               key={t.id}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.08 }}
             >
               <TicketStub ticket={t} />
-            </motion.div>
+            </m.div>
           ))}
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

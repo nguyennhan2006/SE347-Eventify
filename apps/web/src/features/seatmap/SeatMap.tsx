@@ -77,7 +77,7 @@ const Seat = memo(function Seat({
         className={cn(
           'origin-center transition-transform duration-150 [transform-box:fill-box]',
           selectable && 'group-hover/seat:scale-[1.18]',
-          selected && 'scale-110',
+          selected && 'animate-seat-pop scale-110',
         )}
       >
         <rect

@@ -1,9 +1,11 @@
 import type { EventSummaryDto } from '@eventify/contracts';
 import { Flame, MapPin } from 'lucide-react';
+import { m } from 'motion/react';
 import { Link } from 'react-router';
 import { Badge, Skeleton } from '@/components/ui/misc';
 import { cn } from '@/lib/cn';
 import { accentGradient, dateBadge, formatTime, formatVnd } from '@/lib/format';
+import { fadeUp, staggerDelay, TRANSITION } from '@/lib/motion';
 import { isSellingFast } from './event-utils';
 
 export function EventCover({
@@ -128,7 +130,18 @@ export function EventGrid({
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {loading
         ? Array.from({ length: skeletons }, (_, i) => <EventCardSkeleton key={i} />)
-        : events?.map((e, i) => <EventCard key={e.id} event={e} eager={i < 4} />)}
+        : events?.map((e, i) => (
+            // Cards already on screen keep their place; only new results fade in.
+            <m.div
+              key={e.id}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              transition={{ ...TRANSITION.slow, delay: staggerDelay(i) }}
+            >
+              <EventCard event={e} eager={i < 4} />
+            </m.div>
+          ))}
     </div>
   );
 }
