@@ -1,5 +1,5 @@
 import type { SeatDto, SeatMapLayoutDto, TicketTypeDto } from '@eventify/contracts';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SeatMap } from './SeatMap';
@@ -90,6 +90,21 @@ describe('SeatMap', () => {
     renderMap([], [seat(1, { status: 'HELD', heldByMe: true }), seat(2, { status: 'HELD' })]);
     expect(screen.getByRole('checkbox', { name: /A1,/ })).toHaveAttribute('tabindex', '0');
     expect(screen.getByRole('checkbox', { name: /A2,/ })).toHaveAttribute('tabindex', '-1');
+  });
+  it('keeps the seat tooltip while zooming with ctrl+wheel', async () => {
+    const rect = { x: 0, y: 0, left: 0, top: 0, right: 200, bottom: 100, width: 200, height: 100 };
+    const spy = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ ...rect, toJSON: () => rect } as DOMRect);
+    const user = userEvent.setup();
+    renderMap();
+    const seat = screen.getByRole('checkbox', { name: /A1,/ });
+    await user.hover(seat);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Ghế 1');
+
+    fireEvent.wheel(seat.closest('svg')!, { deltaY: -120, ctrlKey: true });
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Ghế 1'));
+    spy.mockRestore();
   });
 });
 

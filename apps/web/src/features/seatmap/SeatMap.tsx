@@ -162,6 +162,8 @@ export function SeatMap({
     null,
   );
   const suppressClick = useRef(false);
+  /** The seat under the pointer, so the tooltip can follow it while zooming. */
+  const hovered = useRef<{ seat: SeatDto; el: SVGGElement } | null>(null);
 
   const types = useMemo(() => new Map(ticketTypes.map((t) => [t.id, t])), [ticketTypes]);
   const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -181,6 +183,22 @@ export function SeatMap({
     [W, H],
   );
 
+  const onHover = useCallback((seat: SeatDto | null, el?: SVGGElement) => {
+    const box = containerRef.current?.getBoundingClientRect();
+    if (!seat || !el || !box || drag.current?.moved) {
+      hovered.current = null;
+      return setHover(null);
+    }
+    hovered.current = { seat, el };
+    const r = el.getBoundingClientRect();
+    setHover({
+      seat,
+      left: r.left + r.width / 2 - box.left,
+      top: r.top - box.top,
+      bottom: r.bottom - box.top,
+    });
+  }, []);
+
   // Ctrl/⌘ + wheel (and trackpad pinch, which arrives as ctrl+wheel) zooms at the cursor.
   // Plain wheel keeps scrolling the page. Needs a non-passive native listener.
   useEffect(() => {
@@ -190,12 +208,20 @@ export function SeatMap({
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const p = toViewBox(e.clientX, e.clientY);
-      setHover(null);
       setView((v) => zoomAt(v, Math.exp(-e.deltaY * 0.0025), p.x, p.y, W, H));
+      // Zooming keeps the seat under the cursor, but it moves and grows: re-measure
+      // it after the new view is painted. Clearing the tooltip instead would leave it
+      // hidden until the pointer leaves the seat and comes back.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const t = hovered.current;
+          if (t) onHover(t.seat, t.el);
+        }),
+      );
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
-  }, [toViewBox, W, H]);
+  }, [toViewBox, onHover, W, H]);
 
   const zoomBy = (factor: number) => {
     setHover(null);
@@ -226,18 +252,6 @@ export function SeatMap({
     if (drag.current?.moved) suppressClick.current = true;
     drag.current = null;
   };
-
-  const onHover = useCallback((seat: SeatDto | null, el?: SVGGElement) => {
-    const box = containerRef.current?.getBoundingClientRect();
-    if (!seat || !el || !box || drag.current?.moved) return setHover(null);
-    const r = el.getBoundingClientRect();
-    setHover({
-      seat,
-      left: r.left + r.width / 2 - box.left,
-      top: r.top - box.top,
-      bottom: r.bottom - box.top,
-    });
-  }, []);
 
   const hoverType = hover ? types.get(hover.seat.ticketTypeId) : undefined;
   const tooltipBelow = hover ? hover.top < 84 : false;
