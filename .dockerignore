@@ -1,0 +1,11 @@
+# The build context is the repository root. Keep it small, and keep secrets out of images.
+.git
+.github
+.vscode
+docs
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/*.tsbuildinfo
+**/.env*

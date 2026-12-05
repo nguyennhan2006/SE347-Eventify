@@ -10,3 +10,7 @@ trim_trailing_whitespace = true
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Caddy formats its config with tabs (caddy fmt) and warns at start-up otherwise.
+[Caddyfile]
+indent_style = tab
