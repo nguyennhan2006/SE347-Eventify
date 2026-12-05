@@ -1,0 +1,132 @@
+name: Deploy
+
+# Runs after CI went green for a push to main, or by hand from the Actions tab.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One rollout at a time: a newer commit waits for the running one instead of cancelling it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  # The exact commit CI verified, or the ref chosen for a manual run.
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  images:
+    # workflow_run also fires for failed runs and for pull requests: build for neither.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: [api, web]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+
+      - name: Image name
+        # GHCR only accepts lower-case names.
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/eventify-${{ matrix.app }}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          # The commit SHA is the release name; nothing is deployed by a moving tag.
+          tags: |
+            ${{ env.IMAGE }}:${{ env.COMMIT }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  deploy:
+    needs: images
+    # Skipped until a server exists: set the repository variable DEPLOY_URL to enable it.
+    if: vars.DEPLOY_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_URL }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/eventify' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # Output of `ssh-keyscan -p <port> <host>`, checked once by a person.
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
+
+      - name: Upload the compose file
+        run: scp deploy/docker-compose.yml "server:$DEPLOY_PATH/docker-compose.yml"
+
+      - name: Roll out
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # The variables below are expanded here, on the runner, before the script is sent.
+        run: |
+          IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/eventify"
+          # shellcheck disable=SC2087
+          ssh server bash -s <<EOF
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          # A release is one line of .env: put the previous SHA back to roll back.
+          sed -i "s|^IMAGE_PREFIX=.*|IMAGE_PREFIX=$IMAGE_PREFIX|; s|^IMAGE_TAG=.*|IMAGE_TAG=$COMMIT|" .env
+          # The job token dies with this run, so no registry password stays on the server.
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+          docker compose pull --quiet
+          docker compose up -d --no-build --remove-orphans
+          docker image prune --all --force --filter until=168h
+          EOF
+
+      - name: Smoke test
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        # Through Caddy to the API and on to PostgreSQL (the health check runs SELECT 1).
+        run: >-
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors
+          "$DEPLOY_URL/api/v1/health"
