@@ -1,0 +1,93 @@
+# Production stack: PostgreSQL, a one-shot migration job, the API and Caddy.
+# Only Caddy publishes ports; the database and the API stay on the internal network.
+#
+#   cp .env.example .env                           # then fill in the secrets
+#   docker compose up -d --build                   # build the images on this machine, or
+#   docker compose pull && docker compose up -d    # run the images pushed by the Deploy workflow
+
+# Not "eventify": that is the project name of the development compose file at the repository root.
+name: eventify-prod
+
+x-database-url: &database-url postgresql://eventify:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/eventify?schema=public
+
+# Docker keeps container logs forever by default; cap them so the disk cannot fill up.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eventify
+      POSTGRES_USER: eventify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eventify -d eventify']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  # The API image with another command: applies pending Prisma migrations, then exits.
+  # The API starts only if this succeeded.
+  migrate:
+    image: ${IMAGE_PREFIX:-eventify}-api:${IMAGE_TAG:-local}
+    command: ['npm', 'run', 'prisma:deploy']
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  api:
+    image: ${IMAGE_PREFIX:-eventify}-api:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      PORT: 3100
+      WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRES_IN_DAYS: ${JWT_EXPIRES_IN_DAYS:-7}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      HOLD_MINUTES: ${HOLD_MINUTES:-5}
+      MAX_SEATS_PER_BOOKING: ${MAX_SEATS_PER_BOOKING:-6}
+      SERVICE_FEE_PER_TICKET: ${SERVICE_FEE_PER_TICKET:-10000}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  web:
+    image: ${IMAGE_PREFIX:-eventify}-web:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    volumes:
+      # Certificates issued to Caddy; losing them means asking Let's Encrypt again.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
