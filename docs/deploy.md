@@ -40,11 +40,18 @@ cp .env.example .env          # điền POSTGRES_PASSWORD, JWT_SECRET, WEB_ORIGI
 docker compose up -d --build
 ```
 
-Cập nhật phiên bản mới: `git pull && docker compose up -d --build`.
+Cập nhật phiên bản mới:
+
+```bash
+git pull
+docker compose build
+docker compose run --rm migrate   # lỗi thì dừng ở đây, bản cũ vẫn chạy
+docker compose up -d
+```
 
 ## Cách 2: GitHub Actions build, máy chủ chỉ kéo ảnh về
 
-Luồng chạy: push vào `main` → CI xanh → workflow `Deploy` build hai ảnh, đẩy lên GHCR với tag là SHA của commit → SSH vào máy chủ, ghi SHA đó vào `.env`, `docker compose pull` rồi `up -d` → gọi `/api/v1/health` để kiểm.
+Luồng chạy: push vào `main` → CI xanh → workflow `Deploy` build hai ảnh, đẩy lên GHCR với tag là SHA của commit → SSH vào máy chủ: kéo ảnh mới, chạy migration, ghi SHA đó vào `.env` rồi `docker compose up -d` → gọi `/api/v1/health` để kiểm.
 
 Chuẩn bị một lần trên máy chủ:
 
@@ -111,6 +118,8 @@ docker compose exec db pg_dump -U eventify eventify | gzip > backup-$(date +%F).
 
 Quay về phiên bản trước: sửa `IMAGE_TAG` trong `.env` thành SHA cũ rồi chạy `docker compose up -d`. Ảnh của bảy ngày gần nhất vẫn còn trên máy chủ nên không cần kéo lại. Migration không tự lùi: nếu phiên bản mới đã đổi cấu trúc bảng thì phải viết migration đảo ngược.
 
+Migration chạy trước khi thay container (`docker compose run --rm migrate`). Nếu nó lỗi, lệnh cập nhật dừng ở đó và bản cũ vẫn phục vụ. Chạy thẳng `docker compose up -d` với một migration lỗi thì khác: Compose gỡ API cũ trước khi chạy `migrate`, nên trang ngừng cho tới khi sửa xong. Vì migration được áp dụng lúc bản cũ còn chạy, nó phải tương thích với bản đó: thêm cột hay bảng ở lần phát hành này, xoá ở lần sau.
+
 Mỗi lần cập nhật, API và Caddy khởi động lại lần lượt, nên dịch vụ gián đoạn vài giây.
 
 ## Đã kiểm thử gì
@@ -119,6 +128,7 @@ Mỗi lần cập nhật, API và Caddy khởi động lại lần lượt, nên
 
 - Build hai ảnh; `docker compose up -d` từ máy chưa có ảnh nào.
 - `migrate` áp dụng migration rồi thoát với mã 0; chạy `up -d` lần hai không tạo lại API.
+- Cho `migrate` lỗi lúc cập nhật: chạy nó trước bằng `docker compose run` thì API cũ vẫn chạy và `/api/v1/health` vẫn trả 200; chạy thẳng `up -d` thì trang ngừng phục vụ.
 - `/api/v1/health` qua Caddy; SPA trả `index.html` cho đường dẫn lạ; file trong `/assets` có `Cache-Control: immutable`; asset không tồn tại trả 404.
 - Nạp dữ liệu mẫu, đăng nhập qua proxy: cookie `HttpOnly; SameSite=Lax`, thêm `Secure` khi `COOKIE_SECURE=true`.
 - Chế độ HTTPS của Caddy với `SITE_ADDRESS=localhost` (chứng chỉ nội bộ).

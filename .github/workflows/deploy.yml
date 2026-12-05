@@ -113,12 +113,18 @@ jobs:
           ssh server bash -s <<EOF
           set -euo pipefail
           cd "$DEPLOY_PATH"
-          # A release is one line of .env: put the previous SHA back to roll back.
-          sed -i "s|^IMAGE_PREFIX=.*|IMAGE_PREFIX=$IMAGE_PREFIX|; s|^IMAGE_TAG=.*|IMAGE_TAG=$COMMIT|" .env
+          # The shell wins over .env: the commands below use the new release while .env
+          # still names the one that is running.
+          export IMAGE_PREFIX="$IMAGE_PREFIX" IMAGE_TAG="$COMMIT"
           # The job token dies with this run, so no registry password stays on the server.
           trap 'docker logout ghcr.io >/dev/null' EXIT
           echo "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
           docker compose pull --quiet
+          # Migrate before anything is replaced: if this fails, the script stops here and the
+          # previous version keeps serving. stdin is this script, so the container must not read it.
+          docker compose run --rm -T migrate </dev/null
+          # A release is one line of .env: put the previous SHA back to roll back.
+          sed -i "s|^IMAGE_PREFIX=.*|IMAGE_PREFIX=$IMAGE_PREFIX|; s|^IMAGE_TAG=.*|IMAGE_TAG=$COMMIT|" .env
           docker compose up -d --no-build --remove-orphans
           docker image prune --all --force --filter until=168h
           EOF
