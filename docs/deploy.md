@@ -120,7 +120,7 @@ Quay về phiên bản trước: sửa `IMAGE_TAG` trong `.env` thành SHA cũ r
 
 Migration chạy trước khi thay container (`docker compose run --rm migrate`). Nếu nó lỗi, lệnh cập nhật dừng ở đó và bản cũ vẫn phục vụ. Chạy thẳng `docker compose up -d` với một migration lỗi thì khác: Compose gỡ API cũ trước khi chạy `migrate`, nên trang ngừng cho tới khi sửa xong. Vì migration được áp dụng lúc bản cũ còn chạy, nó phải tương thích với bản đó: thêm cột hay bảng ở lần phát hành này, xoá ở lần sau.
 
-Mỗi lần cập nhật, API và Caddy khởi động lại lần lượt, nên dịch vụ gián đoạn vài giây.
+Mỗi lần cập nhật, Compose tạo lại cả API lẫn Caddy, và Caddy chỉ bật lại khi API mới đã khoẻ. Trong lúc đó trang ngừng phục vụ: khoảng 16 giây trên máy phát triển.
 
 ## Đã kiểm thử gì
 
@@ -133,6 +133,8 @@ Mỗi lần cập nhật, API và Caddy khởi động lại lần lượt, nên
 - Nạp dữ liệu mẫu, đăng nhập qua proxy: cookie `HttpOnly; SameSite=Lax`, thêm `Secure` khi `COOKIE_SECURE=true`.
 - Chế độ HTTPS của Caddy với `SITE_ADDRESS=localhost` (chứng chỉ nội bộ).
 - API chạy bằng user `node` (không phải root) và tắt êm khi nhận SIGTERM.
+- Đặt `JWT_SECRET` ngắn hơn 32 ký tự: API từ chối khởi động, `up -d` báo lỗi sau 13 giây và Caddy không được bật.
+- Một lần cập nhật bình thường: gọi `/api/v1/health` mỗi 0,2 giây thì thấy trang ngừng phục vụ khoảng 16 giây.
 - `actionlint` cho `deploy.yml`.
 
 Chưa kiểm được ở đây: một lượt chạy thật của workflow `Deploy` trên GitHub, chứng chỉ Let's Encrypt với tên miền thật, và máy VM trên Vast.ai.
