@@ -10,7 +10,8 @@ Nền tảng khám phá sự kiện và đặt vé trực tuyến: chọn ghế 
 apps/web            React 19 + Vite + TypeScript + Tailwind CSS
 apps/api            NestJS 11 + Prisma + PostgreSQL
 packages/contracts  Kiểu dữ liệu API dùng chung cho web và api
-docs/               ADR, API contract
+deploy/             Cụm Docker Compose chạy thật, Caddyfile, mẫu biến môi trường
+docs/               ADR, API contract, hướng dẫn triển khai
 ```
 
 Không dùng npm workspaces (ổ dự án là exFAT, không tạo được symlink): mỗi app có `node_modules` riêng, script ở gốc gọi vào app bằng `npm --prefix`.
@@ -60,6 +61,18 @@ npm run build
 ```
 
 CI (`.github/workflows/ci.yml`) chạy đủ các bước trên với PostgreSQL dựng trong job.
+
+## Triển khai
+
+```bash
+cd deploy
+cp .env.example .env                          # điền POSTGRES_PASSWORD, JWT_SECRET, WEB_ORIGIN
+docker compose up -d --build                  # PostgreSQL, migrate, API và Caddy
+```
+
+Caddy phục vụ web và chuyển tiếp `/api` sang API trên cùng một origin, giống proxy của Vite lúc phát triển. Workflow `.github/workflows/deploy.yml` build ảnh và cập nhật máy chủ qua SSH sau khi CI xanh trên `main`.
+
+Chi tiết (VPS, Vast.ai, HTTPS, dữ liệu mẫu, quay về phiên bản trước): [docs/deploy.md](docs/deploy.md).
 
 ## Quy trình Git
 
