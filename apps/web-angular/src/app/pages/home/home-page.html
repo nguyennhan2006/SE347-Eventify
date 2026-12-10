@@ -1,0 +1,191 @@
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="kicker"><svg lucideTicket aria-hidden="true"></svg> Nền tảng đặt vé sự kiện</p>
+      <h1>
+        Đêm nhạc, sân khấu, lễ hội.
+        <span class="text-gradient">Chọn đúng chỗ ngồi bạn muốn.</span>
+      </h1>
+      <p class="lead">
+        Tìm sự kiện quanh bạn, nhìn sơ đồ ghế như ở rạp thật và nhận vé điện tử ngay sau khi thanh
+        toán.
+      </p>
+      <ul class="perks">
+        <li><svg lucideZap aria-hidden="true"></svg> Vé điện tử tức thì</li>
+        <li><svg lucideArmchair aria-hidden="true"></svg> Chọn đúng chỗ ngồi</li>
+        <li><svg lucideShieldCheck aria-hidden="true"></svg> Không lo trùng ghế</li>
+      </ul>
+    </div>
+
+    <!-- Three popular events fanned out like tickets on a table; hovering spreads the fan. -->
+    <div class="collage" aria-hidden="true">
+      @for (slot of [0, 1, 2]; track slot) {
+        @let e = popular.hasValue() ? popular.value().data[slot] : undefined;
+        <div class="ticket" [class]="'t' + slot">
+          @if (e) {
+            <app-event-cover [event]="e" [eager]="true" />
+            @if (slot === 1) {
+              <div class="ticket-caption">
+                <p>{{ e.title }}</p>
+                <span>
+                  @if (e.nextSessionAt) {
+                    {{ formatDateShort(e.nextSessionAt) }}
+                  }
+                  @if (e.priceFrom !== null) {
+                    · từ {{ formatVnd(e.priceFrom) }}
+                  }
+                </span>
+              </div>
+            }
+          } @else {
+            <div class="skeleton fill"></div>
+          }
+        </div>
+      }
+      <p class="collage-note"><svg lucideArmchair></svg> Chọn ghế trực tiếp trên sơ đồ</p>
+    </div>
+
+    <form
+      class="hero-search"
+      role="search"
+      aria-label="Tìm sự kiện"
+      (submit)="$event.preventDefault(); search(q.value, city.value, date.value)"
+    >
+      <label class="cell">
+        <svg lucideSearch aria-hidden="true"></svg>
+        <span class="sr-only">Từ khóa</span>
+        <input #q class="field" placeholder="Tên sự kiện, nghệ sĩ, địa điểm..." />
+      </label>
+      <label class="cell">
+        <svg lucideMapPin aria-hidden="true"></svg>
+        <span class="sr-only">Thành phố</span>
+        <select #city class="field">
+          <option value="">Mọi thành phố</option>
+          @if (cities.hasValue()) {
+            @for (c of cities.value().data; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          }
+        </select>
+      </label>
+      <label class="cell">
+        <svg lucideCalendarDays aria-hidden="true"></svg>
+        <span class="sr-only">Ngày</span>
+        <input #date class="field" type="date" />
+      </label>
+      <button type="submit" class="btn btn-gradient">
+        <svg lucideSearch aria-hidden="true"></svg> Tìm sự kiện
+      </button>
+    </form>
+  </div>
+</section>
+
+<div class="container sections">
+  <section aria-labelledby="cat-title">
+    <h2 id="cat-title" class="sr-only">Danh mục</h2>
+    <div class="categories">
+      @if (categories.hasValue()) {
+        @for (c of categories.value().data; track c.id) {
+          <a class="category" routerLink="/explore" [queryParams]="{ category: c.slug }">
+            <span class="cat-icon"><svg [lucideIcon]="icon(c.slug)" aria-hidden="true"></svg></span>
+            <span>
+              <strong>{{ c.name }}</strong>
+              <small>{{ c.eventCount }} sự kiện</small>
+            </span>
+          </a>
+        }
+      } @else {
+        @for (s of [0, 1, 2, 3, 4]; track s) {
+          <div class="skeleton" style="height: 5.5rem"></div>
+        }
+      }
+    </div>
+  </section>
+
+  @for (
+    block of [
+      {
+        res: upcoming,
+        title: 'Sắp diễn ra',
+        sub: 'Những suất diễn gần nhất còn đang mở bán.',
+        sort: 'date',
+      },
+      {
+        res: popular,
+        title: 'Đang được săn nhiều',
+        sub: 'Vé bán nhanh nhất tuần này, đừng để lỡ.',
+        sort: 'popular',
+      },
+    ];
+    track block.sort
+  ) {
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>{{ block.title }}</h2>
+          <p>{{ block.sub }}</p>
+        </div>
+        <a routerLink="/explore" [queryParams]="{ sort: block.sort }" class="see-all">
+          Xem tất cả <svg lucideArrowRight aria-hidden="true"></svg>
+        </a>
+      </div>
+      <div class="event-grid">
+        @if (block.res.hasValue()) {
+          @for (e of block.res.value().data; track e.id; let i = $index) {
+            <app-event-card [event]="e" [eager]="i < 4" />
+          }
+        } @else {
+          @for (s of skeletons; track s) {
+            <div class="card-skeleton">
+              <div class="skeleton cover"></div>
+              <div class="lines">
+                <div class="skeleton" style="height: 1.25rem; width: 80%"></div>
+                <div class="skeleton" style="height: 1rem; width: 60%"></div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <section aria-labelledby="idols-title">
+    <div class="section-head">
+      <div>
+        <h2 id="idols-title">Gặp gỡ thần tượng</h2>
+        <p>Theo dõi nghệ sĩ yêu thích, mọi show của họ sẽ tự hiện trong Lịch của bạn.</p>
+      </div>
+      <a routerLink="/artists" class="see-all">
+        Xem tất cả <svg lucideArrowRight aria-hidden="true"></svg>
+      </a>
+    </div>
+    <div class="artist-grid idols">
+      @if (artists.hasValue()) {
+        @for (a of artists.value().data.slice(0, 6); track a.id) {
+          <app-artist-card [artist]="a" />
+        }
+      } @else {
+        @for (s of [0, 1, 2, 3, 4, 5]; track s) {
+          <div class="skeleton" style="aspect-ratio: 4 / 5"></div>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="surface-card how" aria-labelledby="how-title">
+    <h2 id="how-title">Đặt vé trong ba bước</h2>
+    <ol>
+      @for (s of steps; track s.title; let i = $index) {
+        <li>
+          <span class="num">{{ i + 1 }}</span>
+          <span class="step-icon"><svg [lucideIcon]="s.icon" aria-hidden="true"></svg></span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      }
+    </ol>
+    <a routerLink="/explore" class="btn btn-gradient">
+      Bắt đầu khám phá <svg lucideArrowRight aria-hidden="true"></svg>
+    </a>
+  </section>
+</div>

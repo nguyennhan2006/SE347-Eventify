@@ -1,0 +1,177 @@
+<div class="container page">
+  <header>
+    <h1>Khám phá sự kiện</h1>
+    <p class="muted" aria-live="polite">
+      @if (shown(); as res) {
+        {{ res.meta.total }} sự kiện phù hợp
+      } @else {
+        Đang tìm sự kiện...
+      }
+    </p>
+  </header>
+
+  <div class="surface-card filters">
+    <form role="search" class="search" (submit)="onSearch($event)">
+      <label for="explore-q" class="sr-only">Tìm theo tên sự kiện, nghệ sĩ, địa điểm</label>
+      <svg lucideSearch aria-hidden="true"></svg>
+      <input
+        id="explore-q"
+        name="q"
+        type="search"
+        class="field"
+        placeholder="Tìm sự kiện, nghệ sĩ... (Enter)"
+        [value]="q() ?? ''"
+      />
+    </form>
+
+    <select
+      class="field"
+      aria-label="Thành phố"
+      (change)="update({ city: selectValue($event) || null })"
+    >
+      <option value="" [selected]="!city()">Mọi thành phố</option>
+      @if (cities.hasValue()) {
+        @for (c of cities.value().data; track c) {
+          <option [value]="c" [selected]="c === city()">{{ c }}</option>
+        }
+      }
+    </select>
+
+    <select class="field" aria-label="Thời gian" (change)="onDate(selectValue($event))">
+      <option value="" [selected]="!preset()">Mọi thời gian</option>
+      @for (d of datePresets; track d.value) {
+        <option [value]="d.value" [selected]="d.value === preset()">{{ d.label }}</option>
+      }
+      @if (preset() === 'custom') {
+        <option value="custom" disabled selected>
+          {{ from() === to() ? 'Ngày ' + from() : (from() ?? '...') + ' đến ' + (to() ?? '...') }}
+        </option>
+      }
+    </select>
+
+    <select
+      class="field"
+      aria-label="Sắp xếp"
+      (change)="update({ sort: selectValue($event) === 'date' ? null : selectValue($event) })"
+    >
+      @for (s of sorts; track s.value) {
+        <option [value]="s.value" [selected]="s.value === sortValue()">{{ s.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="chips-row">
+    @if (categories.hasValue()) {
+      <app-category-chips
+        [categories]="categories.value().data"
+        [value]="category() ?? ''"
+        [showCounts]="true"
+        (pick)="update({ category: $event || null })"
+      />
+    } @else {
+      <div class="skeleton chips-skeleton"></div>
+    }
+  </div>
+
+  @if (activeFilters().length) {
+    <div class="active-filters">
+      <span class="subtle">Đang lọc:</span>
+      @for (f of activeFilters(); track f.key) {
+        <button
+          type="button"
+          class="filter-tag"
+          [attr.aria-label]="'Bỏ lọc ' + f.label"
+          (click)="removeFilter(f.key)"
+        >
+          {{ f.label }} <svg lucideX aria-hidden="true"></svg>
+        </button>
+      }
+      <button type="button" class="clear" (click)="clearAll()">Xóa tất cả</button>
+    </div>
+  }
+
+  <div
+    class="results"
+    [class.stale]="events.isLoading() && shown()"
+    [attr.aria-busy]="events.isLoading()"
+  >
+    @if (events.error(); as err) {
+      <div class="empty">
+        <svg lucideSearchX aria-hidden="true"></svg>
+        <h2>Không tải được sự kiện</h2>
+        <p>{{ errorMessage(err) }}</p>
+      </div>
+    } @else if (shown(); as res) {
+      @if (res.data.length) {
+        <div class="event-grid">
+          @for (e of res.data; track e.id; let i = $index) {
+            <!-- animate.enter: Angular adds the class when the card enters the DOM and
+                 removes it when the CSS animation ends. Cards already shown keep their place. -->
+            <div animate.enter="card-in" [style.--i]="i">
+              <app-event-card [event]="e" [eager]="i < 4" />
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty">
+          <svg lucideSearchX aria-hidden="true"></svg>
+          <h2>Không có sự kiện phù hợp</h2>
+          <p>Thử bỏ bớt bộ lọc hoặc tìm với từ khóa khác. Tìm kiếm không cần gõ dấu.</p>
+          <button type="button" class="btn btn-outline" (click)="clearAll()">Xóa bộ lọc</button>
+        </div>
+      }
+    } @else {
+      <div class="event-grid" aria-hidden="true">
+        @for (s of skeletons; track s) {
+          <div class="card-skeleton">
+            <div class="skeleton cover"></div>
+            <div class="lines">
+              <div class="skeleton" style="height: 1.25rem; width: 80%"></div>
+              <div class="skeleton" style="height: 1rem; width: 60%"></div>
+              <div class="skeleton" style="height: 1.5rem; width: 40%"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (pages().length) {
+    <nav aria-label="Phân trang" class="pager">
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        aria-label="Trang trước"
+        [disabled]="pageNum() <= 1"
+        (click)="goToPage(pageNum() - 1)"
+      >
+        <svg lucideChevronLeft aria-hidden="true"></svg>
+      </button>
+      @for (p of pages(); track $index) {
+        @if (p === '…') {
+          <span class="subtle gap">…</span>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-icon"
+            [class.btn-primary]="p === pageNum()"
+            [class.btn-ghost]="p !== pageNum()"
+            [attr.aria-current]="p === pageNum() ? 'page' : null"
+            (click)="goToPage(p)"
+          >
+            {{ p }}
+          </button>
+        }
+      }
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        aria-label="Trang sau"
+        [disabled]="pageNum() >= (shown()?.meta?.totalPages ?? 1)"
+        (click)="goToPage(pageNum() + 1)"
+      >
+        <svg lucideChevronRight aria-hidden="true"></svg>
+      </button>
+    </nav>
+  }
+</div>

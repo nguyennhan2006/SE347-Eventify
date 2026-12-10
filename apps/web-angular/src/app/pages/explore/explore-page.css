@@ -1,0 +1,115 @@
+.page {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+h1 {
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.25rem);
+  font-weight: 800;
+}
+.muted {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+.subtle {
+  color: var(--color-subtle);
+}
+
+.filters {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  @media (width >= 768px) {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+}
+.search {
+  position: relative;
+  & svg {
+    position: absolute;
+    top: 50%;
+    left: 0.875rem;
+    width: 1rem;
+    height: 1rem;
+    translate: 0 -50%;
+    color: var(--color-subtle);
+    pointer-events: none;
+  }
+  & .field {
+    padding-left: 2.5rem;
+  }
+}
+
+.chips-row {
+  margin-top: 1rem;
+}
+.chips-skeleton {
+  height: 2.5rem;
+  max-width: 42rem;
+  border-radius: 999px;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(124 58 237 / 0.15);
+  color: var(--color-primary-soft);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    scale 150ms var(--ease-out);
+  &:hover {
+    background: rgb(124 58 237 / 0.25);
+  }
+  &:active {
+    scale: 0.95;
+  }
+  & svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+.clear {
+  margin-left: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  &:hover {
+    color: var(--color-fg);
+    text-decoration: underline;
+  }
+}
+
+.results {
+  margin-top: 2rem;
+  transition: opacity 200ms;
+  &.stale {
+    opacity: 0.6;
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 2.5rem;
+}
+.gap {
+  padding-inline: 0.5rem;
+}

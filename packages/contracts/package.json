@@ -1,0 +1,7 @@
+{
+  "name": "@eventify/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type-only API contract shared by web and api (imported through tsconfig paths)",
+  "types": "./src/index.d.ts"
+}

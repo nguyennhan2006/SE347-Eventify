@@ -1,0 +1,198 @@
+@let L = layout();
+@let st = L.stage;
+<div class="box" #box>
+  <div class="scroller">
+    <svg
+      #svg
+      [attr.viewBox]="'0 0 ' + L.width + ' ' + L.height"
+      role="group"
+      aria-label="Sơ đồ ghế. Dùng Tab để di chuyển giữa các ghế trống, Enter để chọn."
+      [class.zoomed]="view().k > MIN_ZOOM"
+      (wheel)="onWheel($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="endDrag()"
+      (pointercancel)="endDrag()"
+      (click)="afterClick()"
+    >
+      <defs>
+        <linearGradient id="stage-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a78bfa" />
+          <stop offset="1" stop-color="#5b21b6" />
+        </linearGradient>
+        <radialGradient id="stage-glow">
+          <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.45" />
+          <stop offset="1" stop-color="#8b5cf6" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g [attr.transform]="transform()">
+        <ellipse
+          [attr.cx]="st.x + st.width / 2"
+          [attr.cy]="st.y + st.height"
+          [attr.rx]="st.width * 0.8"
+          [attr.ry]="st.height * 1.3"
+          fill="url(#stage-glow)"
+        />
+        <rect
+          [attr.x]="st.x"
+          [attr.y]="st.y"
+          [attr.width]="st.width"
+          [attr.height]="st.height"
+          rx="18"
+          fill="url(#stage-fill)"
+        />
+        <text
+          class="stage-label"
+          [attr.x]="st.x + st.width / 2"
+          [attr.y]="st.y + st.height / 2"
+          text-anchor="middle"
+          dominant-baseline="central"
+        >
+          {{ st.label }}
+        </text>
+        @for (s of L.sections; track s.code) {
+          <text class="section-label" [attr.x]="s.labelX" [attr.y]="s.labelY" text-anchor="middle">
+            {{ s.name }}
+          </text>
+        }
+
+        @for (it of items(); track it.seat.id) {
+          <!-- One seat: cushion + backrest, rotated to face the stage. -->
+          <g
+            class="seat"
+            [class.taken]="!it.selectable"
+            [class.dimmed]="it.dimmed"
+            [attr.transform]="it.transform"
+            role="checkbox"
+            [attr.aria-checked]="it.selected"
+            [attr.aria-disabled]="!it.selectable"
+            [attr.aria-label]="it.label"
+            [attr.tabindex]="it.selectable ? 0 : -1"
+            (click)="pick(it.seat, it.selectable)"
+            (keydown.enter)="pick(it.seat, it.selectable)"
+            (keydown.space)="$event.preventDefault(); pick(it.seat, it.selectable)"
+            (pointerenter)="onHover(it.seat, $any($event.currentTarget))"
+            (pointerleave)="onHover(null)"
+            (focus)="onHover(it.seat, $any($event.currentTarget))"
+            (blur)="onHover(null)"
+          >
+            <g class="seat-inner" [class.selected]="it.selected">
+              <rect
+                x="-12"
+                y="-11"
+                width="24"
+                height="18"
+                rx="5"
+                [attr.fill]="it.fill"
+                [attr.stroke]="it.selected ? it.color : 'none'"
+                [attr.stroke-width]="it.selected ? 2.5 : 0"
+              />
+              <rect
+                x="-10"
+                y="9"
+                width="20"
+                height="4"
+                rx="2"
+                [attr.fill]="it.selected ? it.color : it.fill"
+                [attr.opacity]="it.selectable ? 0.8 : 0.6"
+              />
+              @if (it.selected) {
+                <path
+                  class="check"
+                  d="M-5.5 -2.5 l3.6 3.6 l7 -7.2"
+                  fill="none"
+                  [attr.stroke]="it.color"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              }
+              <rect
+                class="ring"
+                x="-15.5"
+                y="-14.5"
+                width="31"
+                height="31"
+                rx="8"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="2"
+              />
+            </g>
+          </g>
+        }
+      </g>
+    </svg>
+  </div>
+
+  <div class="zoom glass">
+    <button
+      type="button"
+      class="glass-press"
+      aria-label="Phóng to"
+      [disabled]="view().k >= MAX_ZOOM"
+      (click)="zoomBy(1.35)"
+    >
+      <svg lucidePlus aria-hidden="true"></svg>
+    </button>
+    <button
+      type="button"
+      class="glass-press"
+      aria-label="Thu nhỏ"
+      [disabled]="view().k <= MIN_ZOOM"
+      (click)="zoomBy(1 / 1.35)"
+    >
+      <svg lucideMinus aria-hidden="true"></svg>
+    </button>
+    <button
+      type="button"
+      class="glass-press"
+      aria-label="Xem toàn bộ sơ đồ"
+      [disabled]="view().k === MIN_ZOOM"
+      (click)="reset()"
+    >
+      <svg lucideMaximize2 aria-hidden="true"></svg>
+    </button>
+    @if (canLoupe) {
+      <button
+        type="button"
+        class="glass-press"
+        aria-label="Kính lúp"
+        [class.on]="loupe()"
+        [attr.aria-pressed]="loupe()"
+        (click)="loupe.update((on) => !on)"
+      >
+        <svg lucideZoomIn aria-hidden="true"></svg>
+      </button>
+    }
+  </div>
+  @if (loupe()) {
+    <div #loupeEl class="loupe glass" lens="magnify" aria-hidden="true"></div>
+  }
+  <p class="hint">Ctrl + cuộn để phóng to · kéo để di chuyển</p>
+
+  @if (hover(); as h) {
+    @let below = h.top < 84;
+    <div
+      class="tooltip glass"
+      role="tooltip"
+      [class.below]="below"
+      [style.left.px]="h.left"
+      [style.top.px]="below ? h.bottom + 10 : h.top - 10"
+    >
+      <p class="tt-title">
+        <span class="dot" [style.background]="hoverType()?.color"></span>
+        {{ hoverType()?.name }}
+        @if (hoverType(); as t) {
+          <span class="tt-price">{{ formatVnd(t.price) }}</span>
+        }
+      </p>
+      <p class="tt-sub">
+        {{ sectionNameOf(L, h.seat.section) }} · Hàng {{ h.seat.row }} · Ghế {{ h.seat.number }}
+      </p>
+      @if (!isSelectable(h.seat)) {
+        <p class="tt-taken">Đã có người đặt</p>
+      }
+    </div>
+  }
+</div>

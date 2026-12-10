@@ -1,0 +1,37 @@
+form {
+  display: grid;
+  gap: 1rem;
+}
+.switch {
+  font-weight: 600;
+  color: var(--color-primary-soft);
+  &:hover {
+    color: var(--color-fg);
+  }
+}
+.demo {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-2xl);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  & code {
+    color: var(--color-fg);
+  }
+  & button {
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: var(--color-primary-soft);
+    cursor: pointer;
+    &:hover {
+      color: var(--color-fg);
+    }
+  }
+}
+.btn-lg {
+  height: 3rem;
+}
