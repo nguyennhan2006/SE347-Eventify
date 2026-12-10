@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "description": "Event discovery & ticket booking platform (SE347 course project)",
   "scripts": {
-    "postinstall": "npm --prefix apps/api install && npm --prefix apps/web install",
+    "postinstall": "npm --prefix apps/api install && npm --prefix apps/web install && npm --prefix apps/web-angular install && npm --prefix apps/web-rose install",
     "dev:web": "npm --prefix apps/web run dev",
+    "dev:web-angular": "npm --prefix apps/web-angular start",
+    "dev:web-rose": "npm --prefix apps/web-rose run dev",
     "dev:api": "npm --prefix apps/api run start:dev",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
