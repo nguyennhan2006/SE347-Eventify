@@ -1,0 +1,170 @@
+<ng-template #cta>
+  <button
+    type="button"
+    class="btn btn-gradient btn-block"
+    [disabled]="summary().lines.length === 0 || !data()?.session?.onSale || holding()"
+    [attr.aria-busy]="holding()"
+    (click)="proceed()"
+  >
+    @if (holding()) {
+      <span class="btn-spinner"></span>
+    }
+    {{ resumesHold() ? 'Tiếp tục thanh toán' : 'Giữ ghế & thanh toán' }}
+  </button>
+</ng-template>
+
+@if (data(); as d) {
+  @let s = d.session;
+  @let count = summary().lines.length;
+  <div class="page seat-page">
+    <div class="top">
+      <a class="back-link" [routerLink]="['/events', s.event.slug]">
+        <svg lucideArrowLeft aria-hidden="true"></svg> Quay lại sự kiện
+      </a>
+      <app-stepper [current]="0" />
+    </div>
+
+    <header class="head">
+      <div>
+        <h1>{{ s.event.title }}</h1>
+        <p class="meta">
+          <span
+            ><svg lucideCalendarDays aria-hidden="true"></svg> {{ formatTime(s.startsAt) }} ·
+            {{ formatDateLong(s.startsAt) }}</span
+          >
+          <span
+            ><svg lucideMapPin aria-hidden="true"></svg> {{ s.venue.name }},
+            {{ s.venue.city }}</span
+          >
+        </p>
+      </div>
+      <p class="live"><span class="pulse"></span> Tình trạng ghế cập nhật trực tiếp</p>
+    </header>
+
+    @if (!s.onSale) {
+      <div class="alert warning" role="alert" style="margin-top: 1.25rem">
+        <svg lucideCircleAlert aria-hidden="true"></svg>
+        Suất diễn này hiện không mở bán. Bạn vẫn có thể xem sơ đồ ghế.
+      </div>
+    }
+
+    <div class="layout">
+      <div class="map-col">
+        <!-- Price legend that doubles as a tier filter: spotlights one tier on the map. -->
+        <div class="legend">
+          @for (t of d.ticketTypes; track t.id) {
+            @let active = focusTier() === t.id;
+            <button
+              type="button"
+              class="tier"
+              [class.active]="active"
+              [class.faded]="focusTier() && !active"
+              [attr.aria-pressed]="active"
+              [attr.title]="t.description"
+              (click)="focusTier.set(active ? null : t.id)"
+            >
+              <span class="swatch" [style.background]="t.color"></span>
+              <strong>{{ t.name }}</strong>
+              <span>{{ formatVnd(t.price) }}</span>
+              <span class="left" [class.out]="t.remaining === 0">
+                {{ t.remaining === 0 ? 'hết' : 'còn ' + t.remaining }}
+              </span>
+            </button>
+          }
+          <span class="divider"></span>
+          <span class="key"><span class="swatch picked"></span> Đang chọn</span>
+          <span class="key"><span class="swatch taken"></span> Đã có người</span>
+        </div>
+
+        <app-seat-map
+          [layout]="d.layout"
+          [seats]="d.seats"
+          [ticketTypes]="d.ticketTypes"
+          [selected]="selected()"
+          [focusTier]="focusTier()"
+          (toggle)="toggle($event)"
+        />
+      </div>
+
+      <aside class="side">
+        <section class="surface-card panel" aria-labelledby="selection-title">
+          <div class="panel-head">
+            <h2 id="selection-title">Ghế đã chọn</h2>
+            <span #countEl class="count" [class.has]="count > 0">{{ count }}/{{ max() }}</span>
+          </div>
+
+          @if (count === 0) {
+            <div class="none">
+              <span class="none-icon"><svg lucideArmchair aria-hidden="true"></svg></span>
+              Chưa chọn ghế nào. Nhấn vào ghế trống trên sơ đồ để chọn, tối đa {{ max() }} ghế mỗi
+              lần đặt.
+            </div>
+          } @else {
+            <ul class="lines" aria-live="polite">
+              @for (l of summary().lines; track l.seat.id) {
+                <li animate.enter="line-in" animate.leave="line-out">
+                  <span class="code" [style.background]="l.ticketType.color"
+                    >{{ l.seat.row }}{{ l.seat.number }}</span
+                  >
+                  <div class="line-text">
+                    <p>Hàng {{ l.seat.row }} · Ghế {{ l.seat.number }}</p>
+                    <small>{{ sectionOf(l.seat) }} · {{ l.ticketType.name }}</small>
+                  </div>
+                  <span class="num">{{ formatVnd(l.ticketType.price) }}</span>
+                  <button
+                    type="button"
+                    class="remove"
+                    [attr.aria-label]="'Bỏ chọn ghế ' + l.seat.label"
+                    (click)="remove(l.seat.id)"
+                  >
+                    <svg lucideX aria-hidden="true"></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          <dl class="totals">
+            <div>
+              <dt>Tạm tính ({{ count }} vé)</dt>
+              <dd>{{ formatVnd(summary().subtotal) }}</dd>
+            </div>
+            <div>
+              <dt>Phí dịch vụ</dt>
+              <dd>{{ formatVnd(summary().serviceFee) }}</dd>
+            </div>
+            <div class="grand">
+              <dt>Tổng cộng</dt>
+              <dd>{{ formatVnd(summary().total) }}</dd>
+            </div>
+          </dl>
+
+          <div class="panel-cta"><ng-container [ngTemplateOutlet]="cta" /></div>
+          <p class="note">
+            Sau khi bấm, ghế được giữ riêng cho bạn trong {{ d.holdMinutes }} phút để thanh toán.
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Mobile: the total and the action stay reachable while scrolling the map. -->
+    <div class="mobile-bar glass">
+      <div>
+        <small>{{ count }} ghế</small>
+        <strong>{{ formatVnd(summary().total) }}</strong>
+      </div>
+      <div class="mobile-cta"><ng-container [ngTemplateOutlet]="cta" /></div>
+    </div>
+  </div>
+} @else if (seatMap.error(); as err) {
+  <div class="page page-narrow">
+    <div class="empty" style="margin-top: 3rem">
+      <svg lucideSearchX aria-hidden="true"></svg>
+      <h2>Không mở được sơ đồ ghế</h2>
+      <p>{{ errorMessage(err) }}</p>
+      <a routerLink="/explore" class="btn btn-primary">Khám phá sự kiện khác</a>
+    </div>
+  </div>
+} @else {
+  <p class="spinner" role="status">Đang tải sơ đồ ghế...</p>
+}

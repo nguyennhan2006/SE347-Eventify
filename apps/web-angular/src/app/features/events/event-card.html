@@ -1,0 +1,51 @@
+@let e = event();
+<a class="card" [routerLink]="['/events', e.slug]" (click)="morph($event, coverEl)">
+  <div class="cover" #coverEl [style.background]="cover()">
+    @if (e.coverImageUrl) {
+      <img
+        [src]="e.coverImageUrl"
+        alt=""
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        decoding="async"
+      />
+    }
+    <div class="shade"></div>
+
+    @if (badge(); as b) {
+      <div class="date">
+        <span class="day">{{ b.day }}</span>
+        <span class="month">{{ b.month }}</span>
+      </div>
+    }
+    @if (soldOut()) {
+      <span class="badge danger">Hết vé</span>
+    } @else if (sellingFast()) {
+      <span class="badge warning"><svg lucideFlame aria-hidden="true"></svg> Sắp hết</span>
+    }
+    <span class="category">{{ e.category.name }}</span>
+  </div>
+
+  <div class="body">
+    <h3>{{ e.title }}</h3>
+    @if (place()) {
+      <p class="place">
+        <svg lucideMapPin aria-hidden="true"></svg>
+        <span>{{ place() }}</span>
+      </p>
+    }
+    <div class="foot">
+      <div>
+        <p class="label">Giá từ</p>
+        <p class="price">{{ e.priceFrom != null ? formatVnd(e.priceFrom) : 'Chưa mở bán' }}</p>
+      </div>
+      @if (e.nextSessionAt) {
+        <p class="time">
+          {{ formatTime(e.nextSessionAt) }}
+          @if (e.sessionCount > 1) {
+            · {{ e.sessionCount }} suất
+          }
+        </p>
+      }
+    </div>
+  </div>
+</a>

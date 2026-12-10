@@ -1,0 +1,216 @@
+.box {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(124 58 237 / 0.16), transparent 60%),
+    var(--color-surface);
+}
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.scroller > svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  user-select: none;
+  touch-action: pan-y;
+  &.zoomed {
+    cursor: grab;
+    touch-action: none;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+.stage-label {
+  fill: white;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+.section-label {
+  fill: var(--color-subtle);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.seat {
+  outline: none;
+  cursor: pointer;
+  transition: opacity 200ms;
+  &.taken {
+    cursor: not-allowed;
+  }
+  &.dimmed {
+    opacity: 0.2;
+  }
+}
+.seat-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale 250ms var(--ease-spring);
+  &.selected {
+    scale: 1.1;
+    animation: seat-pop 400ms var(--ease-spring);
+  }
+}
+.seat:not(.taken):hover .seat-inner {
+  scale: 1.18;
+}
+/* The check mark draws itself in. */
+.check {
+  stroke-dasharray: 16;
+  animation: draw 260ms 80ms ease-out backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 16;
+  }
+}
+@keyframes seat-pop {
+  0% {
+    scale: 0.7;
+  }
+}
+.ring {
+  opacity: 0;
+}
+.seat:focus-visible .ring {
+  opacity: 1;
+}
+
+.zoom {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  & button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+    /* Bigger touch targets on phones and tablets. */
+    @media (pointer: coarse) {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    &:hover:not(:disabled) {
+      background: var(--color-surface-3);
+      color: var(--color-fg);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    &.on {
+      background: rgb(124 58 237 / 0.45);
+      color: var(--color-fg);
+    }
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
+.hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  display: none;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.5rem;
+  background: rgb(26 25 41 / 0.8);
+  font-size: 0.75rem;
+  color: var(--color-subtle);
+  pointer-events: none;
+  @media (width >= 640px) {
+    display: block;
+  }
+}
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-xl);
+  --glass-bg: rgb(28 26 46 / 0.62);
+  font-size: 0.75rem;
+  pointer-events: none;
+  translate: -50% -100%;
+  animation: tip-in 140ms var(--ease-out);
+  &.below {
+    translate: -50% 0;
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.tt-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.tt-price {
+  margin-left: auto;
+  padding-left: 0.75rem;
+}
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+.tt-sub {
+  margin-top: 0.125rem;
+  color: var(--color-muted);
+}
+.tt-taken {
+  margin-top: 0.125rem;
+  font-weight: 500;
+  color: var(--color-highlight);
+}
+
+/* Loupe: a round glass lens that magnifies the seats under the mouse (seat-map.ts). It
+   ignores the pointer, so clicks reach the seat in its centre; shown while over the map. */
+.loupe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 9rem;
+  height: 9rem;
+  margin: -4.5rem 0 0 -4.5rem;
+  border-radius: 50%;
+  --glass-bg: transparent;
+  --frost: 0px;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 150ms,
+    scale 400ms var(--ease-spring);
+}
+.box:has(svg:hover) .loupe {
+  opacity: 1;
+  scale: 1;
+}

@@ -1,0 +1,793 @@
+/*
+ * Eventify (Angular): no Tailwind, no animation library. Same tokens as apps/web,
+ * written as plain CSS custom properties, nesting and cascade layers.
+ */
+@layer base, components, utilities;
+
+:root {
+  color-scheme: dark;
+
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+
+  --color-bg: #0b0a14;
+  --color-surface: #13121f;
+  --color-surface-2: #1a1929;
+  --color-surface-3: #232236;
+  --color-line: #2c2b42;
+  --color-line-strong: #3d3b5a;
+  --color-fg: #f5f4fb;
+  --color-muted: #a3a1bd;
+  --color-subtle: #74728f;
+
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-primary-soft: #a78bfa;
+  --color-highlight: #f43f5e;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
+  --shadow-glow: 0 10px 40px -12px rgb(124 58 237 / 0.55);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A spring as a CSS easing (linear()), in place of Motion's JS spring. */
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    background: var(--color-bg);
+  }
+  body {
+    margin: 0;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    min-height: 100dvh;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  img,
+  svg {
+    display: block;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(124 58 237 / 0.45);
+  }
+}
+
+@layer components {
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 0;
+    border-radius: var(--radius-xl);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      box-shadow 150ms,
+      scale 150ms var(--ease-out);
+
+    &:active {
+      scale: 0.97;
+    }
+    &:disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    & svg {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding-inline: 0.75rem;
+  }
+  .btn-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  .btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow-glow);
+    &:hover {
+      background: var(--color-primary-hover);
+    }
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-muted);
+    &:hover {
+      background: var(--color-surface-2);
+      color: var(--color-fg);
+    }
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--color-line-strong);
+    &:hover {
+      background: var(--color-surface-2);
+    }
+  }
+  /*
+   * Gradient button with a rotating border on hover. @property gives --angle a type,
+   * so the browser can interpolate it; an untyped custom property would just jump.
+   */
+  .btn-gradient {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(100deg, #7c3aed, #c026d3 55%, #f43f5e) padding-box,
+      conic-gradient(from var(--angle), #c4b5fd, #f472b6, #fb7185, #7c3aed, #c4b5fd) border-box;
+    color: #fff;
+    box-shadow: var(--shadow-glow);
+    &:hover {
+      animation: spin-border 2.4s linear infinite;
+    }
+  }
+
+  /* ---------- Form fields ---------- */
+  .field {
+    width: 100%;
+    height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-2);
+    font-size: 0.875rem;
+    transition: border-color 150ms;
+    &:hover {
+      border-color: var(--color-line-strong);
+    }
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-primary-soft);
+    }
+    &::placeholder {
+      color: var(--color-subtle);
+    }
+  }
+
+  /*
+   * Customizable <select> (appearance: base-select): still a real, accessible select,
+   * but its picker can be styled and animated. Other browsers keep the native one.
+   */
+  @supports (appearance: base-select) {
+    select.field,
+    select.field::picker(select) {
+      appearance: base-select;
+    }
+    select.field {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      &::picker-icon {
+        color: var(--color-subtle);
+        transition: rotate 200ms var(--ease-out);
+      }
+      &:open::picker-icon {
+        rotate: 180deg;
+      }
+      &::picker(select) {
+        margin-block: 0.375rem;
+        padding: 0.375rem;
+        border: 1px solid var(--color-line-strong);
+        border-radius: var(--radius-xl);
+        background: var(--color-surface-2);
+        box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+        opacity: 0;
+        translate: 0 -6px;
+        transition:
+          opacity 160ms,
+          translate 220ms var(--ease-out),
+          overlay 220ms allow-discrete,
+          display 220ms allow-discrete;
+      }
+      &:open::picker(select) {
+        opacity: 1;
+        translate: 0 0;
+        @starting-style {
+          opacity: 0;
+          translate: 0 -6px;
+        }
+      }
+      & option {
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.6rem;
+        font-size: 0.875rem;
+        &:hover,
+        &:focus-visible {
+          background: var(--color-surface-3);
+        }
+        &:checked {
+          color: var(--color-primary-soft);
+          font-weight: 600;
+        }
+        &::checkmark {
+          order: 1;
+          margin-left: auto;
+        }
+      }
+    }
+  }
+
+  .surface-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
+  }
+
+  .skeleton {
+    border-radius: var(--radius-xl);
+    background: rgb(35 34 54 / 0.7);
+    animation: pulse-soft 1.6s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    @media (width >= 640px) {
+      padding-inline: 1.5rem;
+    }
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #c4b5fd 0%, #a78bfa 35%, #f472b6 70%, #fb7185 100%);
+    background-clip: text;
+    color: transparent;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-border {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- View Transitions (router navigations, see app.config.ts) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+/* Filter changes stay on the same page (app.config.ts tags them 'same-page'):
+   no page cross-fade then, only the named elements move. */
+html:active-view-transition-type(same-page) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+  }
+}
+/* The category highlight slides to the picked chip with a spring (category-chips.ts). */
+::view-transition-group(category-pill),
+::view-transition-group(tab-pill) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Event grid, skeleton card, empty state (Explore, Home, Detail) ---------- */
+.event-grid {
+  display: grid;
+  /* minmax(0, ...): a long title must not widen the track past the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  @media (width >= 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (width >= 1024px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (width >= 1280px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Artist portraits: two across on a phone, as many as fit on wider screens. */
+.artist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: 1rem;
+  @media (width >= 640px) {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+}
+
+/* New cards fade up one after another; --i is the card's index, set from the template. */
+.card-in {
+  animation: card-in 500ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 40ms);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* Scroll-driven: cards below the fold scale in as they enter the viewport. No JS. */
+@supports (animation-timeline: view()) {
+  .event-grid app-event-card {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+.card-skeleton {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  & .cover {
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+  }
+  & .lines {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  & svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--color-subtle);
+  }
+  & h2 {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+  }
+  & p {
+    max-width: 28rem;
+    color: var(--color-muted);
+  }
+  & .btn {
+    margin-top: 1rem;
+  }
+}
+
+@layer components {
+  .page {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 4rem;
+    @media (width >= 640px) {
+      padding-inline: 1.5rem;
+    }
+  }
+  .page-narrow {
+    max-width: 48rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    &:hover {
+      color: var(--color-fg);
+    }
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .spinner {
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    min-height: 50vh;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    &::before {
+      content: '';
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid var(--color-line-strong);
+      border-top-color: var(--color-primary-soft);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-surface-3);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    & svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+    &.success {
+      background: rgb(34 197 94 / 0.15);
+      color: var(--color-success);
+    }
+    &.danger {
+      background: rgb(244 63 94 / 0.15);
+      color: var(--color-highlight);
+    }
+  }
+
+  /* Segmented tabs whose pill slides between pages of the same route (Vé của tôi, Lịch). */
+  .tabs {
+    display: inline-flex;
+    margin-top: 1.5rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-2);
+    & a {
+      position: relative;
+      padding: 0.5rem 1rem;
+      border-radius: 0.6rem;
+      white-space: nowrap;
+      @media (width < 480px) {
+        padding-inline: 0.7rem;
+      }
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      transition: color 150ms;
+      &:hover,
+      &.active {
+        color: var(--color-fg);
+      }
+    }
+    & small {
+      margin-left: 0.375rem;
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+    }
+  }
+  .pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(255 255 255 / 0.09);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 3px rgb(0 0 0 / 0.4);
+    view-transition-name: tab-pill;
+  }
+  .tabs a {
+    isolation: isolate;
+  }
+
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(244 63 94 / 0.5);
+    border-radius: var(--radius-xl);
+    background: rgb(244 63 94 / 0.1);
+    font-size: 0.875rem;
+    & svg {
+      flex-shrink: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--color-highlight);
+    }
+    &.warning {
+      border-color: rgb(245 158 11 / 0.4);
+      background: rgb(245 158 11 / 0.1);
+      & svg {
+        color: var(--color-warning);
+      }
+    }
+  }
+
+  /* Label + control + hint/error, used by the Signal Forms pages (auth, checkout). */
+  .form-row {
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+    & label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    & .hint {
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+    }
+    & .error {
+      font-size: 0.75rem;
+      color: var(--color-highlight);
+    }
+    &:has(.error) .field {
+      border-color: rgb(244 63 94 / 0.7);
+    }
+  }
+
+  .empty {
+    border: 1px dashed var(--color-line);
+    border-radius: var(--radius-2xl);
+  }
+
+  /* <dl> of small label/value pairs. */
+  .facts {
+    display: grid;
+    gap: 0.25rem;
+    & dt {
+      font-size: 0.75rem;
+      color: var(--color-subtle);
+    }
+    & dd {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* Event cover morphs from the clicked card into the detail hero (event-card.ts). */
+::view-transition-group(event-cover) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(event-cover),
+::view-transition-new(event-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@layer utilities {
+  .btn-block {
+    width: 100%;
+  }
+  /* Inline spinner for buttons waiting on a request. */
+  .btn-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(255 255 255 / 0.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+}
+/* Payment method highlight slides to the picked card (checkout-page.ts). */
+::view-transition-group(pay-highlight) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* ---------- Liquid Glass (idea borrowed from iOS 26) ----------
+   A see-through material: whatever sits behind is blurred and saturated, so its
+   colour bleeds through as the page scrolls. The ::before draws a 1px gradient rim
+   (masked to the border area) that fakes light catching the edge. */
+@layer components {
+  .glass {
+    position: relative;
+    background: var(--glass-bg, rgb(28 26 46 / 0.42));
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 12px 32px -12px rgb(0 0 0 / 0.55);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      background:
+        /* The rim glints where the mouse is (--lx/--ly come from shared/glass.ts). */
+        radial-gradient(
+          circle 5rem at var(--lx, -10rem) var(--ly, -10rem),
+          rgb(255 255 255 / 0.85),
+          transparent
+        ),
+        linear-gradient(
+          140deg,
+          rgb(255 255 255 / 0.45),
+          rgb(255 255 255 / 0.05) 35% 65%,
+          rgb(255 255 255 / 0.2)
+        );
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+    /* Soft sheen across the surface under the mouse. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle 9rem at var(--lx, -20rem) var(--ly, -20rem),
+        rgb(255 255 255 / 0.09),
+        transparent
+      );
+      pointer-events: none;
+    }
+  }
+  /* Chromium only (shared/glass.ts sets --lens): a light frost, then the SVG lens bends it. */
+  .glass.refract {
+    backdrop-filter: blur(var(--frost, 3px)) var(--lens) saturate(170%);
+  }
+  /* Pressed glass controls swell and light up instead of shrinking, like iOS 26. */
+  .glass-press {
+    transition:
+      scale 380ms var(--ease-spring),
+      box-shadow 200ms;
+    &:active:not(:disabled) {
+      scale: 1.15;
+      box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.14);
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-surface-2);
+    backdrop-filter: none;
+  }
+}
+
+/* Sliding pills stretch like a droplet halfway through the move, then settle.
+   The group animates position/size; the image pair inside it only gets the squish. */
+::view-transition-image-pair(category-pill),
+::view-transition-image-pair(tab-pill),
+::view-transition-image-pair(pay-highlight) {
+  animation: droplet 450ms var(--ease-out);
+}
+@keyframes droplet {
+  40% {
+    scale: 1.14 0.86;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-image-pair(*) {
+    animation: none;
+  }
+}

@@ -1,0 +1,223 @@
+<div class="page page-narrow tl">
+  <header class="head">
+    <div>
+      <h1>Lịch của tôi</h1>
+      <p class="sub">
+        Mọi mốc giờ của suất bạn có vé, đang giữ ghế hoặc theo dõi, trên một dòng thời gian.
+      </p>
+    </div>
+    @if (going().length) {
+      <button type="button" class="btn btn-outline btn-sm" (click)="exportAll()">
+        <svg lucideCalendarPlus aria-hidden="true"></svg> Tải lịch (.ics)
+      </button>
+    }
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Lọc dòng thời gian">
+    @for (t of tabs(); track t.key) {
+      <a
+        role="tab"
+        [routerLink]="[]"
+        [queryParams]="{ filter: t.key === 'all' ? null : t.key }"
+        replaceUrl
+        [attr.aria-selected]="current() === t.key"
+        [class.active]="current() === t.key"
+      >
+        @if (current() === t.key) {
+          <span class="pill"></span>
+        }
+        {{ t.label }} <small>{{ t.count }}</small>
+      </a>
+    }
+  </div>
+
+  @if (tl.res.error(); as failure) {
+    <div class="empty">
+      <svg lucideCalendarClock aria-hidden="true"></svg>
+      <h2>Không tải được lịch</h2>
+      <p>{{ errorMessage(failure) }}</p>
+    </div>
+  } @else if (!tl.res.hasValue()) {
+    @for (s of [0, 1, 2]; track s) {
+      <div
+        class="skeleton"
+        style="height: 8rem; margin-top: 1rem; border-radius: var(--radius-2xl)"
+      ></div>
+    }
+  } @else if (empty()) {
+    <div class="empty">
+      <svg lucideCalendarClock aria-hidden="true"></svg>
+      <h2>Lịch của bạn đang trống</h2>
+      <p>Bấm trái tim ở một sự kiện để theo dõi, hoặc đặt vé: mọi mốc giờ sẽ hiện ở đây.</p>
+      <a routerLink="/explore" class="btn btn-primary">Khám phá sự kiện</a>
+    </div>
+  } @else {
+    <nav class="week" aria-label="Hai tuần tới">
+      @for (w of week(); track w.at) {
+        <button
+          type="button"
+          [class.today]="w.at === today()"
+          [disabled]="!w.dots.length"
+          [attr.aria-label]="dayLabel(w.at, now()) + ', ' + w.dots.length + ' mốc'"
+          (click)="jump(w.at)"
+        >
+          <span>{{ w.name }}</span>
+          <strong>{{ w.num }}</strong>
+          <span class="dots">
+            @for (hard of w.dots; track $index) {
+              <i [class.hard]="hard"></i>
+            }
+          </span>
+        </button>
+      }
+    </nav>
+
+    @for (d of view().days; track d.at) {
+      @let isToday = d.at === today();
+      @let nowAt = nowIndex(d);
+      <section
+        class="day"
+        [id]="'d-' + d.at"
+        [class.today]="isToday"
+        [attr.aria-labelledby]="'h-' + d.at"
+      >
+        <h2 class="day-head" [id]="'h-' + d.at">
+          @let label = dayLabel(d.at, now());
+          <span>{{ label }}</span>
+          @if (!label.includes('/')) {
+            <small>{{ dm(d.at) }}</small>
+          }
+        </h2>
+
+        @for (e of d.entries; track e.key; let i = $index) {
+          @if (isToday && i === nowAt) {
+            <div class="now-line">
+              <span>Bây giờ · {{ hm(now()) }}</span>
+            </div>
+          }
+          @let it = e.item;
+          @let next = nextOf(e);
+          <article
+            class="entry"
+            [class.going]="it.relation !== 'FAVORITE'"
+            [class.hard]="hard(it)"
+            [class.soft]="it.conflicts.length && !hard(it)"
+            [class.live]="it.stage === 'LIVE' || it.stage === 'DOORS_OPEN'"
+            [style.view-transition-name]="'e-' + e.key"
+          >
+            <time class="clock">{{ hm(e.at) }}</time>
+            <div class="card">
+              <a
+                class="thumb"
+                [routerLink]="['/events', it.event.slug]"
+                [style.background]="gradient(it.event.accentHue)"
+                tabindex="-1"
+              >
+                @if (it.event.coverImageUrl) {
+                  <img [src]="it.event.coverImageUrl" alt="" loading="lazy" />
+                }
+              </a>
+              <div class="body">
+                <div class="badges">
+                  <span class="tag rel" [class]="it.relation">{{ relationLabel(it) }}</span>
+                  <span class="stage" [class]="it.stage">{{ stageLabel(it) }}</span>
+                </div>
+                <h3>
+                  <a [routerLink]="['/events', it.event.slug]">{{ it.event.title }}</a>
+                </h3>
+                <p class="where">
+                  <svg lucideMapPin aria-hidden="true"></svg> {{ it.session.venue.name }},
+                  {{ it.session.venue.city }}
+                </p>
+
+                <ol class="steps" aria-label="Các mốc">
+                  @for (m of e.milestones; track m.kind + m.at) {
+                    <li [class.done]="m.at <= now()" [class.next]="m === next">
+                      <svg [lucideIcon]="MILESTONE[m.kind].icon" aria-hidden="true"></svg>
+                      {{ MILESTONE[m.kind].label }} <time>{{ stamp(m.at, e.day) }}</time>
+                      @if (m === next) {
+                        <em> · {{ fromNow(m.at, now()) }}</em>
+                      }
+                    </li>
+                  }
+                </ol>
+
+                @for (c of clashes(it); track c.slug + c.when) {
+                  <p class="clash" [class.hard]="c.hard">
+                    <svg lucideCircleAlert aria-hidden="true"></svg>
+                    <span
+                      >{{ c.lead }}: <a [routerLink]="['/events', c.slug]">{{ c.title }}</a> ({{
+                        c.when
+                      }})</span
+                    >
+                  </p>
+                }
+
+                <div class="actions">
+                  @switch (it.relation) {
+                    @case ('TICKET') {
+                      <a class="btn btn-sm btn-primary" routerLink="/me/tickets"
+                        ><svg lucideTicket aria-hidden="true"></svg> Xem vé</a
+                      >
+                      <button type="button" class="btn btn-sm btn-ghost" (click)="exportOne(it)">
+                        <svg lucideCalendarPlus aria-hidden="true"></svg> Thêm vào lịch
+                      </button>
+                    }
+                    @case ('HOLD') {
+                      @let left = holdLeft(it);
+                      <a
+                        class="btn btn-sm btn-gradient"
+                        [routerLink]="['/checkout', it.hold!.bookingId]"
+                      >
+                        Thanh toán · còn
+                        <span class="countdown" [class]="left.tone">{{ left.text }}</span>
+                      </a>
+                    }
+                    @default {
+                      @if (it.stage === 'SALE_SOON') {
+                        <button type="button" class="btn btn-sm btn-outline" disabled>
+                          {{ stageLabel(it) }}
+                        </button>
+                      } @else {
+                        <a
+                          class="btn btn-sm btn-primary"
+                          [routerLink]="['/sessions', it.session.id, 'seats']"
+                        >
+                          <svg lucideArmchair aria-hidden="true"></svg> Chọn ghế
+                        </a>
+                      }
+                      <app-follow-button [eventId]="it.event.id" [compact]="true" />
+                    }
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+        @if (isToday && nowAt === d.entries.length) {
+          <div class="now-line">
+            <span>Bây giờ · {{ hm(now()) }}</span>
+          </div>
+          @if (!d.entries.length) {
+            <p class="quiet">Hôm nay không có mốc nào.</p>
+          }
+        }
+      </section>
+    }
+
+    @if (view().past.length) {
+      <details class="past">
+        <summary>
+          Đã diễn ra <small>{{ view().past.length }}</small>
+        </summary>
+        @for (e of view().past; track e.key) {
+          <a class="past-row" [routerLink]="['/events', e.item.event.slug]">
+            <time>{{ dm(e.at) }}</time>
+            <strong>{{ e.item.event.title }}</strong>
+            <span>{{ relationLabel(e.item) }}</span>
+          </a>
+        }
+      </details>
+    }
+  }
+</div>
