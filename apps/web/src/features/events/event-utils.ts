@@ -4,8 +4,10 @@ import {
   GraduationCap,
   Laugh,
   Music,
+  Palette,
   PartyPopper,
   Sparkles,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -15,6 +17,8 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   'san-khau': Drama,
   'hai-doc-thoai': Laugh,
   'hoi-thao': GraduationCap,
+  'the-thao': Trophy,
+  workshop: Palette,
 };
 
 export const categoryIcon = (slug: string): LucideIcon => CATEGORY_ICONS[slug] ?? Sparkles;

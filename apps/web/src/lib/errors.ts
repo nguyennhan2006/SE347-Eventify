@@ -13,6 +13,7 @@ const MESSAGES: Record<ClientErrorCode, string> = {
   BOOKING_EXPIRED: 'Thời gian giữ ghế đã hết. Vui lòng chọn lại ghế.',
   BOOKING_NOT_ACTIVE: 'Lượt giữ ghế này không còn hiệu lực.',
   ORDER_NOT_PENDING: 'Đơn hàng này đã được xử lý.',
+  VOUCHER_INVALID: 'Mã giảm giá không dùng được cho đơn này.',
   PAYMENT_DECLINED: 'Thanh toán bị từ chối. Hãy thử thẻ hoặc phương thức khác.',
   TICKET_NOT_VALID: 'Vé không hợp lệ hoặc đã được sử dụng.',
   INTERNAL_ERROR: 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.',

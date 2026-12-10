@@ -148,7 +148,7 @@ export function HomePage() {
           <h2 id="cat-title" className="sr-only">
             Danh mục
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
             {categories.isPending
               ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-24" />)
               : categories.data?.map((c) => {
