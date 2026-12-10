@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+/*
+ * ===== BẢNG MÀU — ĐỔI MÀU CẢ APP CHỈ CẦN SỬA 10 DÒNG NÀY =====
+ * Thứ tự như ảnh palette: 1 đậm nhất ... 10 nhạt nhất.
+ * Nền, viền, chữ, nút, gradient, sơ đồ ghế, favicon... đều suy ra từ đây.
+ */
+:root {
+  --palette-1: #590d22;
+  --palette-2: #800f2f;
+  --palette-3: #a4133c;
+  --palette-4: #c9184a;
+  --palette-5: #ff4d6d;
+  --palette-6: #ff758f;
+  --palette-7: #ff8fa3;
+  --palette-8: #ffb3c1;
+  --palette-9: #ffccd5;
+  --palette-10: #fff0f3;
+}
+
+/*
+ * Design tokens. Dark-first: nền gần đen pha màu đậm nhất của palette,
+ * primary là màu 4, highlight (đếm ngược, hết vé) là màu 5.
+ * Màu hạng ghế vẫn lấy từ API (dùng chung với web cũ).
+ */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+
+  --color-bg: color-mix(in oklab, var(--palette-1) 15%, #070506);
+  --color-surface: color-mix(in oklab, var(--palette-1) 22%, #0c090b);
+  --color-surface-2: color-mix(in oklab, var(--palette-1) 28%, #110d10);
+  --color-surface-3: color-mix(in oklab, var(--palette-1) 34%, #171216);
+  --color-line: color-mix(in oklab, var(--palette-2) 35%, #241c21);
+  --color-line-strong: color-mix(in oklab, var(--palette-2) 50%, #322630);
+  --color-fg: var(--palette-10);
+  --color-muted: color-mix(in oklab, var(--palette-9) 40%, #8c7c83);
+  --color-subtle: color-mix(in oklab, var(--palette-8) 20%, #64575d);
+
+  --color-primary: var(--palette-4);
+  --color-primary-hover: var(--palette-3);
+  --color-primary-soft: var(--palette-7);
+  --color-highlight: var(--palette-5);
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-seat-taken: color-mix(in oklab, var(--palette-1) 30%, #2e282c);
+
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-glow: 0 10px 40px -12px color-mix(in oklab, var(--palette-4) 55%, transparent);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  /* A picked seat bounces once, so the click is confirmed right where the eye is. */
+  --animate-seat-pop: seat-pop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  @keyframes seat-pop {
+    0% {
+      scale: 1;
+    }
+    45% {
+      scale: 1.38;
+    }
+    100% {
+      scale: 1.1;
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--palette-4) 45%, transparent);
+  }
+}
+
+@utility text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--palette-9) 0%,
+    var(--palette-7) 35%,
+    var(--palette-6) 70%,
+    var(--palette-5) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gradient của nút chính, ô icon, thanh tiến độ. */
+@utility bg-brand {
+  background: linear-gradient(100deg, var(--palette-3), var(--palette-4) 55%, var(--palette-5));
+}
+
+@utility bg-hero {
+  background:
+    radial-gradient(
+      60% 80% at 15% 10%,
+      color-mix(in oklab, var(--palette-3) 45%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50% 70% at 85% 20%,
+      color-mix(in oklab, var(--palette-5) 32%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      40% 60% at 50% 100%,
+      color-mix(in oklab, var(--palette-6) 18%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+@utility surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
