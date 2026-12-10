@@ -4,12 +4,13 @@ import type {
   CategoryDto,
   EventDetailDto,
   EventSummaryDto,
+  LineupRole,
   Paginated,
   SessionDto,
 } from '@eventify/contracts';
 import { isOnSale } from '../../common/booking-rules';
 import { notFound } from '../../common/errors/app.exception';
-import { isoOrNull, toEventRef, toVenueDto } from '../../common/mappers';
+import { announced, isoOrNull, toArtistRef, toEventRef, toVenueDto } from '../../common/mappers';
 import { toSearchText } from '../../common/search-text';
 import { PrismaService } from '../../database/prisma.service';
 import type { ListEventsQueryDto } from './list-events.query';
@@ -34,6 +35,8 @@ function dateBoundary(value: string, edge: 'start' | 'end'): Date {
  * "Âm nhạc" and "Đà Nẵng" after Z, so short lists are re-sorted here.
  */
 const viCollator = new Intl.Collator('vi');
+
+const ROLE_ORDER: LineupRole[] = ['HEADLINER', 'SPECIAL_GUEST', 'FEATURED', 'GUEST', 'OPENING'];
 
 @Injectable()
 export class CatalogService {
@@ -75,7 +78,25 @@ export class CatalogService {
       where: {
         status: 'PUBLISHED',
         ...(query.category ? { category: { slug: query.category } } : {}),
-        ...(search ? { searchText: { contains: search } } : {}),
+        // Matching an artist's slug ("song dem" -> "song-dem") finds events by announced artist name.
+        ...(search
+          ? {
+              OR: [
+                { searchText: { contains: search } },
+                {
+                  lineup: {
+                    some: {
+                      artist: { slug: { contains: search.replace(/ /g, '-') } },
+                      ...announced(now),
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+        ...(query.artist
+          ? { lineup: { some: { artist: { slug: query.artist }, ...announced(now) } } }
+          : {}),
         sessions: { some: sessionWhere },
       },
       take: MAX_SCAN,
@@ -114,6 +135,7 @@ export class CatalogService {
       include: {
         category: true,
         organizer: { select: { fullName: true } },
+        lineup: { include: { artist: true }, orderBy: { sortOrder: 'asc' } },
         sessions: {
           where: { startsAt: { gt: now } },
           orderBy: { startsAt: 'asc' },
@@ -133,6 +155,7 @@ export class CatalogService {
       startsAt: s.startsAt.toISOString(),
       endsAt: isoOrNull(s.endsAt),
       doorsOpenAt: isoOrNull(s.doorsOpenAt),
+      saleStartsAt: isoOrNull(s.saleStartsAt),
       venue: toVenueDto(s.venue),
       ticketTypes: s.ticketTypes.map((t) => ({
         id: t.id,
@@ -155,6 +178,16 @@ export class CatalogService {
       ageLimit: event.ageLimit,
       durationMinutes: event.durationMinutes,
       sessions,
+      lineup: event.lineup
+        .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
+        .map((l) => {
+          const secret = l.revealAt !== null && l.revealAt > now;
+          return {
+            role: l.role,
+            revealAt: isoOrNull(l.revealAt),
+            artist: secret ? null : toArtistRef(l.artist),
+          };
+        }),
     };
   }
 

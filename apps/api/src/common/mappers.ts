@@ -1,5 +1,11 @@
-import type { Event, EventSession, Venue } from '@prisma/client';
-import type { EventRefDto, SeatMapLayoutDto, SessionRefDto, VenueDto } from '@eventify/contracts';
+import type { Artist, Event, EventSession, Prisma, Venue } from '@prisma/client';
+import type {
+  ArtistRefDto,
+  EventRefDto,
+  SeatMapLayoutDto,
+  SessionRefDto,
+  VenueDto,
+} from '@eventify/contracts';
 
 export const toVenueDto = (v: Pick<Venue, 'id' | 'name' | 'address' | 'city'>): VenueDto => ({
   id: v.id,
@@ -41,3 +47,18 @@ export const seatLabel = (
   layout: SeatMapLayoutDto,
   seat: { section: string; row: string; number: number },
 ) => `${sectionName(layout, seat.section)} · ${seatCode(seat)}`;
+
+export const toArtistRef = (a: Artist): ArtistRefDto => ({
+  id: a.id,
+  slug: a.slug,
+  name: a.name,
+  genre: a.genre,
+  role: a.role,
+  imageUrl: a.imageUrl,
+  accentHue: a.accentHue,
+});
+
+/** Lineup rows whose artist is public at `now`: announced from the start, or revealed already. */
+export const announced = (now: Date): Prisma.EventArtistWhereInput => ({
+  OR: [{ revealAt: null }, { revealAt: { lte: now } }],
+});

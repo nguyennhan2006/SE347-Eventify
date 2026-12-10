@@ -72,7 +72,7 @@ describe('Booking (e2e)', () => {
     });
     venueId = venue.id;
     await prisma.seat.createMany({
-      data: [1, 2, 3].map((n) => ({
+      data: [1, 2, 3, 4, 5].map((n) => ({
         venueId,
         section: 'A',
         row: 'A',
@@ -123,6 +123,7 @@ describe('Booking (e2e)', () => {
     await prisma.ticket.deleteMany({ where: bySession });
     await prisma.payment.deleteMany({ where: { order: { booking: { sessionId } } } });
     await prisma.order.deleteMany({ where: { booking: { sessionId } } });
+    await prisma.voucher.deleteMany({ where: { code: { startsWith: tag.toUpperCase() } } });
     await prisma.bookingItem.deleteMany({ where: { booking: { sessionId } } });
     await prisma.sessionSeat.deleteMany({ where: { sessionId } });
     await prisma.booking.deleteMany({ where: { sessionId } });
@@ -194,5 +195,50 @@ describe('Booking (e2e)', () => {
       where: { id: { in: [seatIds[1], seatIds[2]] }, status: 'SOLD' },
     });
     expect(sold).toBe(2);
+  });
+
+  it('lets only one of two buyers pay with the last use of a voucher', async () => {
+    const code = `${tag}-LAST`.toUpperCase();
+    await prisma.voucher.create({
+      data: {
+        code,
+        title: 'Last use',
+        kind: 'FIXED',
+        value: 30_000,
+        endsAt: new Date(Date.now() + 3600_000),
+        usageLimit: 1,
+      },
+    });
+    const buyers = await Promise.all(
+      [3, 4].map(async (seat, i) => {
+        const token = await newUserToken(300 + i);
+        const auth = { Authorization: `Bearer ${token}` };
+        const booking = await hold(token, [seatIds[seat]]);
+        const order = await http()
+          .post(url('/orders'))
+          .set(auth)
+          .send({
+            bookingId: booking.body.data.id,
+            voucherCode: ` ${code.toLowerCase()} `,
+            buyer: { fullName: 'Test Buyer', email: 'buyer@test.local', phone: '0901234567' },
+          });
+        // Both may order with it: the use is only taken when payment succeeds.
+        expect(order.body.data.totalAmount).toBe(100_000 - 30_000 + 10_000);
+        return { auth, orderId: order.body.data.id as string };
+      }),
+    );
+
+    const results = await Promise.all(
+      buyers.map((b, i) =>
+        http()
+          .post(url(`/orders/${b.orderId}/payment`))
+          .set({ ...b.auth, 'Idempotency-Key': `${tag}-voucher-${i}` })
+          .send({ method: 'MOMO' }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 422]);
+    const loser = results.find((r) => r.status === 422);
+    expect(loser?.body.error.details.problem).toBe('SOLD_OUT');
+    expect((await prisma.voucher.findUniqueOrThrow({ where: { code } })).usedCount).toBe(1);
   });
 });

@@ -29,6 +29,11 @@ export class ListEventsQueryDto {
   @IsString()
   city?: string;
 
+  /** Artist slug: events where the artist is announced. */
+  @IsOptional()
+  @IsString()
+  artist?: string;
+
   /** Inclusive start date (YYYY-MM-DD or ISO date-time). */
   @IsOptional()
   @IsDateString()

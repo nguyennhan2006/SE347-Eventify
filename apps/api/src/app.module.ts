@@ -9,6 +9,8 @@ import { HealthModule } from './modules/health/health.controller';
 import { OrdersModule } from './modules/orders/orders.module';
 import { SessionsModule } from './modules/sessions/sessions.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
+import { TimelineModule } from './modules/timeline/timeline.module';
+import { ArtistsModule } from './modules/artists/artists.module';
 
 /** Modular monolith (ADR-003): one deployable, one module per business capability. */
 @Module({
@@ -23,6 +25,8 @@ import { TicketsModule } from './modules/tickets/tickets.module';
     BookingsModule,
     OrdersModule,
     TicketsModule,
+    TimelineModule,
+    ArtistsModule,
   ],
 })
 export class AppModule {}

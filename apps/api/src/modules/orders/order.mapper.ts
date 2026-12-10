@@ -19,6 +19,8 @@ export function toOrderDto(o: OrderWithDetails): OrderDto {
     status: o.status,
     subtotal: o.subtotal,
     serviceFee: o.serviceFee,
+    discount: o.discount,
+    voucherCode: o.voucherCode,
     totalAmount: o.totalAmount,
     currency: 'VND',
     buyer: { fullName: o.buyerName, email: o.buyerEmail, phone: o.buyerPhone },

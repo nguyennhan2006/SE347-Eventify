@@ -1,6 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { OrderDto } from '@eventify/contracts';
-import { effectiveBookingStatus, orderTotals } from '../../common/booking-rules';
+import type { Prisma, Voucher } from '@prisma/client';
+import type { OrderDto, VoucherDto, VoucherProblem } from '@eventify/contracts';
+import {
+  effectiveBookingStatus,
+  orderTotals,
+  voucherDiscount,
+  voucherProblem,
+} from '../../common/booking-rules';
 import { newOrderCode, newTicketCode } from '../../common/codes';
 import { AppException, notFound } from '../../common/errors/app.exception';
 import { seatLabel, venueLayout } from '../../common/mappers';
@@ -20,6 +26,30 @@ const bookingNotActive = () =>
   new AppException(HttpStatus.CONFLICT, 'BOOKING_NOT_ACTIVE', 'The booking is no longer active');
 const paymentDeclined = (reason?: string | null) =>
   new AppException(HttpStatus.PAYMENT_REQUIRED, 'PAYMENT_DECLINED', reason ?? 'Payment declined');
+const voucherInvalid = (problem: VoucherProblem) =>
+  new AppException(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    'VOUCHER_INVALID',
+    `Voucher cannot be used: ${problem}`,
+    { problem },
+  );
+const normalizeCode = (raw: string | undefined) => raw?.trim().toUpperCase() || null;
+const sum = (prices: number[]) => prices.reduce((a, b) => a + b, 0);
+
+function toVoucherDto(v: Voucher, problem: VoucherProblem | null, subtotal: number): VoucherDto {
+  return {
+    code: v.code,
+    title: v.title,
+    kind: v.kind,
+    value: v.value,
+    maxDiscount: v.maxDiscount,
+    minSubtotal: v.minSubtotal,
+    endsAt: v.endsAt.toISOString(),
+    remaining: Math.max(0, v.usageLimit - v.usedCount),
+    discount: problem ? 0 : voucherDiscount(v, subtotal),
+    problem,
+  };
+}
 
 @Injectable()
 export class OrdersService {
@@ -50,19 +80,25 @@ export class OrdersService {
       buyerEmail: dto.buyer.email,
       buyerPhone: dto.buyer.phone,
     };
+    // Re-checked here and again at payment: the client only ever sends the code.
+    const prices = booking.items.map((i) => i.unitPrice);
+    const voucherCode = normalizeCode(dto.voucherCode);
+    const voucher = voucherCode
+      ? await this.usableVoucher(voucherCode, userId, booking.session.eventId, sum(prices))
+      : null;
+    const totals = {
+      ...orderTotals(prices, this.config.serviceFeePerTicket, voucher?.discount ?? 0),
+      voucherCode,
+    };
     if (booking.order) {
       await this.prisma.order.update({
         where: { id: booking.order.id },
-        data: { ...buyer, status: 'PENDING' },
+        data: { ...buyer, ...totals, status: 'PENDING' },
       });
       return this.get(booking.order.id, userId);
     }
 
     const layout = venueLayout(booking.session.venue);
-    const totals = orderTotals(
-      booking.items.map((i) => i.unitPrice),
-      this.config.serviceFeePerTicket,
-    );
     try {
       const order = await this.prisma.order.create({
         data: {
@@ -90,6 +126,70 @@ export class OrdersService {
       });
       return this.get(existing.id, userId);
     }
+  }
+
+  /**
+   * Vouchers a buyer could pick for this booking: usable ones first, biggest saving first,
+   * then the unusable ones with their reason.
+   */
+  async listVouchers(bookingId: string, userId: string): Promise<VoucherDto[]> {
+    const b = await this.voucherContext(bookingId, userId);
+    const vouchers = await this.prisma.voucher.findMany({
+      where: {
+        endsAt: { gt: new Date() },
+        OR: [{ eventId: null }, { eventId: b.eventId }],
+      },
+      orderBy: { endsAt: 'asc' },
+    });
+    const used = await this.prisma.order.findMany({
+      where: { userId, status: 'PAID', voucherCode: { in: vouchers.map((v) => v.code) } },
+      select: { voucherCode: true },
+    });
+    const usedCodes = new Set(used.map((o) => o.voucherCode));
+    const now = new Date();
+    return vouchers
+      .map((v) =>
+        toVoucherDto(
+          v,
+          voucherProblem(v, { ...b, usedByUser: usedCodes.has(v.code), now }),
+          b.subtotal,
+        ),
+      )
+      .sort((x, y) => Number(!!x.problem) - Number(!!y.problem) || y.discount - x.discount);
+  }
+
+  /** A typed-in code: returns it priced for this booking, or VOUCHER_INVALID with the reason. */
+  async checkVoucher(bookingId: string, userId: string, rawCode: string): Promise<VoucherDto> {
+    const b = await this.voucherContext(bookingId, userId);
+    return this.usableVoucher(normalizeCode(rawCode) ?? '', userId, b.eventId, b.subtotal);
+  }
+
+  private async voucherContext(bookingId: string, userId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: { items: true, session: true },
+    });
+    if (!booking || booking.userId !== userId) throw notFound('Booking');
+    return {
+      eventId: booking.session.eventId,
+      subtotal: sum(booking.items.map((i) => i.unitPrice)),
+    };
+  }
+
+  private async usableVoucher(
+    code: string,
+    userId: string,
+    eventId: string,
+    subtotal: number,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<VoucherDto> {
+    const v = await db.voucher.findUnique({ where: { code } });
+    if (!v) throw voucherInvalid('NOT_FOUND');
+    const usedByUser =
+      (await db.order.count({ where: { userId, voucherCode: code, status: 'PAID' } })) > 0;
+    const problem = voucherProblem(v, { eventId, subtotal, usedByUser, now: new Date() });
+    if (problem) throw voucherInvalid(problem);
+    return toVoucherDto(v, null, subtotal);
   }
 
   async get(id: string, userId: string): Promise<OrderDto> {
@@ -138,7 +238,7 @@ export class OrdersService {
         await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
         const current = await tx.order.findUniqueOrThrow({
           where: { id: orderId },
-          include: { booking: true, items: true },
+          include: { booking: { include: { session: true } }, items: true },
         });
         if (current.status === 'PAID') return 'paid';
         if (current.status !== 'PENDING') {
@@ -159,6 +259,22 @@ export class OrdersService {
             data: { ...payment, status: 'FAILED', failureReason: 'Card declined by issuer' },
           });
           return 'declined';
+        }
+
+        // Lock the voucher row so two buyers cannot both take its last use.
+        if (current.voucherCode) {
+          await tx.$queryRaw`SELECT code FROM vouchers WHERE code = ${current.voucherCode} FOR UPDATE`;
+          await this.usableVoucher(
+            current.voucherCode,
+            userId,
+            current.booking.session.eventId,
+            current.subtotal,
+            tx,
+          );
+          await tx.voucher.update({
+            where: { code: current.voucherCode },
+            data: { usedCount: { increment: 1 } },
+          });
         }
 
         const sold = await tx.sessionSeat.updateMany({

@@ -39,6 +39,7 @@ export type ErrorCode =
   | 'ORDER_NOT_PENDING'
   | 'PAYMENT_DECLINED'
   | 'TICKET_NOT_VALID'
+  | 'VOUCHER_INVALID'
   | 'INTERNAL_ERROR';
 
 export interface ApiErrorBody {
@@ -139,6 +140,8 @@ export interface SessionDto {
   startsAt: string;
   endsAt: string | null;
   doorsOpenAt: string | null;
+  /** null: already on sale. */
+  saleStartsAt: string | null;
   venue: VenueDto;
   ticketTypes: TicketTypeDto[];
   seatsLeft: number;
@@ -152,6 +155,42 @@ export interface EventDetailDto extends EventSummaryDto {
   ageLimit: number | null;
   durationMinutes: number | null;
   sessions: SessionDto[];
+  /** Headliners first. */
+  lineup: LineupEntryDto[];
+}
+
+// ---------- Artists ----------
+
+export interface ArtistRefDto {
+  id: string;
+  slug: string;
+  name: string;
+  genre: string;
+  role: string;
+  imageUrl: string;
+  accentHue: number;
+}
+
+export interface ArtistSummaryDto extends ArtistRefDto {
+  /** Published events with sessions still to come, where the artist is already announced. */
+  upcomingCount: number;
+  followerCount: number;
+}
+
+export interface ArtistDetailDto extends ArtistSummaryDto {
+  bio: string;
+  highlights: string[];
+  songs: string[];
+}
+
+export type LineupRole = 'HEADLINER' | 'FEATURED' | 'GUEST' | 'OPENING' | 'SPECIAL_GUEST';
+
+export interface LineupEntryDto {
+  role: LineupRole;
+  /** Set while the artist is still a secret, or once announced on a schedule. */
+  revealAt: string | null;
+  /** Null until revealAt: the server keeps the name back, so it cannot leak from the page. */
+  artist: ArtistRefDto | null;
 }
 
 // ---------- Seat map ----------
@@ -254,6 +293,28 @@ export interface BuyerInfo {
 export interface CreateOrderRequest {
   bookingId: string;
   buyer: BuyerInfo;
+  /** Case-insensitive. Omit to order without a voucher (or to remove one). */
+  voucherCode?: string;
+}
+
+/** Why a voucher cannot be used. VOUCHER_INVALID errors carry it in details.problem. */
+export type VoucherProblem =
+  'NOT_FOUND' | 'EXPIRED' | 'OTHER_EVENT' | 'SOLD_OUT' | 'ALREADY_USED' | 'MIN_SUBTOTAL';
+
+export interface VoucherDto {
+  code: string;
+  title: string;
+  kind: 'PERCENT' | 'FIXED';
+  /** Percent (1-100) or VND, depending on kind. */
+  value: number;
+  maxDiscount: number | null;
+  minSubtotal: number;
+  endsAt: string;
+  /** Uses left for everyone. */
+  remaining: number;
+  /** VND this voucher takes off the booking it was checked against. */
+  discount: number;
+  problem: VoucherProblem | null;
 }
 
 export type PaymentMethod = 'CARD' | 'MOMO' | 'VNPAY';
@@ -279,6 +340,8 @@ export interface OrderDto {
   status: OrderStatus;
   subtotal: number;
   serviceFee: number;
+  discount: number;
+  voucherCode: string | null;
   totalAmount: number;
   currency: 'VND';
   buyer: BuyerInfo;
@@ -290,6 +353,32 @@ export interface OrderDto {
   tickets: TicketDto[];
   event: EventRefDto;
   session: SessionRefDto;
+}
+
+// ---------- Timeline ----------
+
+/** Why a session is on the user's timeline; a session takes the first that applies. */
+export type TimelineRelation = 'TICKET' | 'HOLD' | 'FAVORITE';
+export type SessionStage = 'SALE_SOON' | 'ON_SALE' | 'DOORS_OPEN' | 'LIVE' | 'ENDED';
+export type MilestoneKind =
+  'LINEUP_REVEAL' | 'SALE_OPENS' | 'HOLD_EXPIRES' | 'DOORS_OPEN' | 'STARTS' | 'ENDS';
+
+export interface TimelineItemDto {
+  event: EventRefDto;
+  session: SessionRefDto;
+  relation: TimelineRelation;
+  /** The user follows this event (the heart) or one of its announced artists. */
+  favorite: boolean;
+  ticketCount: number;
+  /** Active seat hold, with the checkout to finish it. */
+  hold: { bookingId: string; seats: number; expiresAt: string } | null;
+  stage: SessionStage;
+  /** When a ticket holder is busy: from doors (or start) to the end. */
+  busyFrom: string;
+  busyUntil: string;
+  milestones: { kind: MilestoneKind; at: string }[];
+  /** HARD: two sessions you are going to overlap. SOFT: one you follow overlaps one you are going to. */
+  conflicts: { sessionId: string; severity: 'HARD' | 'SOFT' }[];
 }
 
 // ---------- Tickets ----------

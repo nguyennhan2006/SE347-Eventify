@@ -57,6 +57,11 @@ enum PaymentStatus {
   FAILED
 }
 
+enum VoucherKind {
+  PERCENT
+  FIXED
+}
+
 enum TicketStatus {
   VALID
   USED
@@ -78,6 +83,7 @@ model User {
   orders          Order[]
   tickets         Ticket[]
   favorites       Favorite[]
+  artistFollows   ArtistFollow[]
   checkIns        CheckIn[]  @relation("CheckInStaff")
 
   @@map("users")
@@ -146,6 +152,8 @@ model Event {
   organizer User           @relation("EventOrganizer", fields: [organizerId], references: [id])
   sessions  EventSession[]
   favorites Favorite[]
+  vouchers  Voucher[]
+  lineup    EventArtist[]
 
   @@index([status])
   @@map("events")
@@ -158,6 +166,8 @@ model EventSession {
   startsAt    DateTime
   endsAt      DateTime?
   doorsOpenAt DateTime?
+  /// null: on sale as soon as the event is published. Sales always close at startsAt.
+  saleStartsAt DateTime?
 
   event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
   venue       Venue         @relation(fields: [venueId], references: [id])
@@ -259,9 +269,13 @@ model Order {
   buyerName   String
   buyerEmail  String
   buyerPhone  String
+  /// Taken off subtotal only; the service fee is never discounted.
+  discount    Int         @default(0)
+  voucherCode String?
   createdAt   DateTime    @default(now())
   paidAt      DateTime?
 
+  voucher  Voucher?    @relation(fields: [voucherCode], references: [code])
   user     User        @relation(fields: [userId], references: [id])
   booking  Booking     @relation(fields: [bookingId], references: [id])
   items    OrderItem[]
@@ -323,6 +337,27 @@ model Ticket {
   @@map("tickets")
 }
 
+/// Discount code, one use per account. usedCount grows only when an order using it is paid.
+model Voucher {
+  code        String      @id
+  title       String
+  kind        VoucherKind
+  /// Percent (1-100) or VND, depending on kind.
+  value       Int
+  maxDiscount Int?
+  minSubtotal Int         @default(0)
+  endsAt      DateTime
+  usageLimit  Int
+  usedCount   Int         @default(0)
+  /// null: valid for every event.
+  eventId     String?
+
+  event  Event?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@map("vouchers")
+}
+
 model Favorite {
   userId    String
   eventId   String
@@ -345,4 +380,62 @@ model CheckIn {
   staff  User?  @relation("CheckInStaff", fields: [staffId], references: [id])
 
   @@map("check_ins")
+}
+
+// ---------- Artists ----------
+
+enum LineupRole {
+  HEADLINER
+  FEATURED
+  GUEST
+  OPENING
+  SPECIAL_GUEST
+}
+
+model Artist {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  name       String
+  /// Shown under the name: "V-Pop", "Hip-hop"...
+  genre      String
+  /// "Ca sĩ", "Rapper", "Ban nhạc"...
+  role       String
+  bio        String
+  imageUrl   String
+  accentHue  Int
+  highlights String[]
+  songs      String[]
+
+  lineups   EventArtist[]
+  followers ArtistFollow[]
+
+  @@map("artists")
+}
+
+/// An artist on an event's bill. A future revealAt keeps the artist secret until then (lineup reveal).
+model EventArtist {
+  eventId   String
+  artistId  String
+  role      LineupRole
+  sortOrder Int        @default(0)
+  revealAt  DateTime?
+
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, artistId])
+  @@index([artistId])
+  @@map("event_artists")
+}
+
+model ArtistFollow {
+  userId    String
+  artistId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artistId])
+  @@map("artist_follows")
 }
