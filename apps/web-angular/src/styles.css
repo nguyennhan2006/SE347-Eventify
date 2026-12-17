@@ -408,11 +408,13 @@ html:active-view-transition-type(same-page) {
     animation: none;
   }
 }
-/* The category highlight slides to the picked chip with a spring (category-chips.ts). */
+/* The category highlight slides to the picked chip (category-chips.ts). ease-out, not the
+   spring: a spring overshoots by a share of the distance, so a long jump flung the pill
+   over the neighbouring chips. */
 ::view-transition-group(category-pill),
 ::view-transition-group(tab-pill) {
   animation-duration: 450ms;
-  animation-timing-function: var(--ease-spring);
+  animation-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -754,7 +756,7 @@ html:active-view-transition-type(same-page) {
 /* Payment method highlight slides to the picked card (checkout-page.ts). */
 ::view-transition-group(pay-highlight) {
   animation-duration: 420ms;
-  animation-timing-function: var(--ease-spring);
+  animation-timing-function: var(--ease-out);
 }
 
 /* ---------- Liquid Glass (idea borrowed from iOS 26) ----------
@@ -829,20 +831,3 @@ html:active-view-transition-type(same-page) {
   }
 }
 
-/* Sliding pills stretch like a droplet halfway through the move, then settle.
-   The group animates position/size; the image pair inside it only gets the squish. */
-::view-transition-image-pair(category-pill),
-::view-transition-image-pair(tab-pill),
-::view-transition-image-pair(pay-highlight) {
-  animation: droplet 450ms var(--ease-out);
-}
-@keyframes droplet {
-  40% {
-    scale: 1.14 0.86;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-image-pair(*) {
-    animation: none;
-  }
-}
