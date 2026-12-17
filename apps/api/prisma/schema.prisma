@@ -1,0 +1,441 @@
+// Eventify database schema.
+// Key decision (ADR-007): physical seats (Seat) are separated from their
+// per-session state (SessionSeat), so seat A12 can be sold for one session
+// and still be free for another session at the same venue.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  CANCELLED
+}
+
+enum SeatStatus {
+  AVAILABLE
+  HELD
+  SOLD
+  BLOCKED
+}
+
+enum BookingStatus {
+  HELD
+  CONFIRMED
+  EXPIRED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CARD
+  MOMO
+  VNPAY
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+}
+
+enum VoucherKind {
+  PERCENT
+  FIXED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         Role     @default(ATTENDEE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organizedEvents Event[]    @relation("EventOrganizer")
+  bookings        Booking[]
+  orders          Order[]
+  tickets         Ticket[]
+  favorites       Favorite[]
+  artistFollows   ArtistFollow[]
+  checkIns        CheckIn[]  @relation("CheckInStaff")
+
+  @@map("users")
+}
+
+model Category {
+  id     String  @id @default(cuid())
+  slug   String  @unique
+  name   String
+  events Event[]
+
+  @@map("categories")
+}
+
+model Venue {
+  id      String @id @default(cuid())
+  name    String
+  address String
+  city    String
+  /// { width, height, stage: {x,y,width,height,label}, sections: [{code,name,labelX,labelY}] }
+  layout  Json
+
+  seats    Seat[]
+  sessions EventSession[]
+
+  @@map("venues")
+}
+
+model Seat {
+  id       String @id @default(cuid())
+  venueId  String
+  section  String
+  row      String
+  number   Int
+  x        Float
+  y        Float
+  rotation Float  @default(0)
+
+  venue        Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  sessionSeats SessionSeat[]
+
+  @@unique([venueId, section, row, number])
+  @@map("seats")
+}
+
+model Event {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  title           String
+  subtitle        String?
+  description     String
+  coverImageUrl   String?
+  accentHue       Int         @default(270)
+  tags            String[]
+  /// Lower-case, accent-free copy of title/subtitle/tags so "dem nhac" finds "Đêm Nhạc".
+  searchText      String      @default("")
+  ageLimit        Int?
+  durationMinutes Int?
+  status          EventStatus @default(DRAFT)
+  categoryId      String
+  organizerId     String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  category  Category       @relation(fields: [categoryId], references: [id])
+  organizer User           @relation("EventOrganizer", fields: [organizerId], references: [id])
+  sessions  EventSession[]
+  favorites Favorite[]
+  vouchers  Voucher[]
+  lineup    EventArtist[]
+
+  @@index([status])
+  @@map("events")
+}
+
+model EventSession {
+  id          String    @id @default(cuid())
+  eventId     String
+  venueId     String
+  startsAt    DateTime
+  endsAt      DateTime?
+  doorsOpenAt DateTime?
+  /// null: on sale as soon as the event is published. Sales always close at startsAt.
+  saleStartsAt DateTime?
+
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  venue       Venue         @relation(fields: [venueId], references: [id])
+  ticketTypes TicketType[]
+  seats       SessionSeat[]
+  bookings    Booking[]
+
+  @@index([eventId, startsAt])
+  @@map("event_sessions")
+}
+
+model TicketType {
+  id          String  @id @default(cuid())
+  sessionId   String
+  name        String
+  price       Int
+  color       String
+  description String?
+  sortOrder   Int     @default(0)
+
+  session EventSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seats   SessionSeat[]
+
+  @@unique([sessionId, name])
+  @@map("ticket_types")
+}
+
+/// State of one physical seat for one session.
+/// A HELD seat whose heldUntil is in the past counts as AVAILABLE (lazy expiry).
+model SessionSeat {
+  id           String     @id @default(cuid())
+  sessionId    String
+  seatId       String
+  ticketTypeId String
+  status       SeatStatus @default(AVAILABLE)
+  heldUntil    DateTime?
+  /// Booking that currently holds (or bought) this seat.
+  bookingId    String?
+
+  session      EventSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seat         Seat          @relation(fields: [seatId], references: [id])
+  ticketType   TicketType    @relation(fields: [ticketTypeId], references: [id])
+  booking      Booking?      @relation("CurrentHold", fields: [bookingId], references: [id], onDelete: SetNull)
+  bookingItems BookingItem[]
+  orderItems   OrderItem[]
+  tickets      Ticket[]
+
+  @@unique([sessionId, seatId])
+  @@index([sessionId, status])
+  @@index([bookingId])
+  @@map("session_seats")
+}
+
+/// Temporary seat hold. Becomes CONFIRMED when its order is paid.
+model Booking {
+  id          String        @id @default(cuid())
+  userId      String
+  sessionId   String
+  status      BookingStatus @default(HELD)
+  expiresAt   DateTime
+  totalAmount Int
+  currency    String        @default("VND")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user      User          @relation(fields: [userId], references: [id])
+  session   EventSession  @relation(fields: [sessionId], references: [id])
+  items     BookingItem[]
+  heldSeats SessionSeat[] @relation("CurrentHold")
+  order     Order?
+
+  @@index([userId, sessionId, status])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id            String @id @default(cuid())
+  bookingId     String
+  sessionSeatId String
+  unitPrice     Int
+
+  booking     Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sessionSeat SessionSeat @relation(fields: [sessionSeatId], references: [id])
+
+  @@unique([bookingId, sessionSeatId])
+  @@map("booking_items")
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  userId      String
+  bookingId   String      @unique
+  status      OrderStatus @default(PENDING)
+  subtotal    Int
+  serviceFee  Int
+  totalAmount Int
+  currency    String      @default("VND")
+  buyerName   String
+  buyerEmail  String
+  buyerPhone  String
+  /// Taken off subtotal only; the service fee is never discounted.
+  discount    Int         @default(0)
+  voucherCode String?
+  createdAt   DateTime    @default(now())
+  paidAt      DateTime?
+
+  voucher  Voucher?    @relation(fields: [voucherCode], references: [code])
+  user     User        @relation(fields: [userId], references: [id])
+  booking  Booking     @relation(fields: [bookingId], references: [id])
+  items    OrderItem[]
+  payments Payment[]
+  tickets  Ticket[]
+
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+/// Snapshot of what was bought, with the price at purchase time.
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  sessionSeatId  String
+  ticketTypeName String
+  seatLabel      String
+  unitPrice      Int
+
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sessionSeat SessionSeat @relation(fields: [sessionSeatId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String
+  method         PaymentMethod
+  amount         Int
+  status         PaymentStatus
+  /// Client-generated key: retrying the same payment never charges twice.
+  idempotencyKey String        @unique
+  failureReason  String?
+  createdAt      DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+model Ticket {
+  id            String       @id @default(cuid())
+  /// Random, unguessable code encoded in the QR.
+  code          String       @unique
+  orderId       String
+  userId        String
+  sessionSeatId String
+  status        TicketStatus @default(VALID)
+  issuedAt      DateTime     @default(now())
+
+  order       Order       @relation(fields: [orderId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+  sessionSeat SessionSeat @relation(fields: [sessionSeatId], references: [id])
+  checkIn     CheckIn?
+
+  @@index([userId])
+  @@index([sessionSeatId])
+  @@map("tickets")
+}
+
+/// Discount code, one use per account. usedCount grows only when an order using it is paid.
+model Voucher {
+  code        String      @id
+  title       String
+  kind        VoucherKind
+  /// Percent (1-100) or VND, depending on kind.
+  value       Int
+  maxDiscount Int?
+  minSubtotal Int         @default(0)
+  endsAt      DateTime
+  usageLimit  Int
+  usedCount   Int         @default(0)
+  /// null: valid for every event.
+  eventId     String?
+
+  event  Event?  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@map("vouchers")
+}
+
+model Favorite {
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+  @@map("favorites")
+}
+
+model CheckIn {
+  id          String   @id @default(cuid())
+  ticketId    String   @unique
+  staffId     String?
+  checkedInAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id])
+  staff  User?  @relation("CheckInStaff", fields: [staffId], references: [id])
+
+  @@map("check_ins")
+}
+
+// ---------- Artists ----------
+
+enum LineupRole {
+  HEADLINER
+  FEATURED
+  GUEST
+  OPENING
+  SPECIAL_GUEST
+}
+
+model Artist {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  name       String
+  /// Shown under the name: "V-Pop", "Hip-hop"...
+  genre      String
+  /// "Ca sĩ", "Rapper", "Ban nhạc"...
+  role       String
+  bio        String
+  imageUrl   String
+  accentHue  Int
+  highlights String[]
+  songs      String[]
+
+  lineups   EventArtist[]
+  followers ArtistFollow[]
+
+  @@map("artists")
+}
+
+/// An artist on an event's bill. A future revealAt keeps the artist secret until then (lineup reveal).
+model EventArtist {
+  eventId   String
+  artistId  String
+  role      LineupRole
+  sortOrder Int        @default(0)
+  revealAt  DateTime?
+
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, artistId])
+  @@index([artistId])
+  @@map("event_artists")
+}
+
+model ArtistFollow {
+  userId    String
+  artistId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artistId])
+  @@map("artist_follows")
+}

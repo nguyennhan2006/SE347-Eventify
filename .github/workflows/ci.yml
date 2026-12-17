@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: eventify
+          POSTGRES_USER: eventify
+          POSTGRES_PASSWORD: eventify_dev_pw
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U eventify -d eventify"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Same values as apps/api/.env.example; the API reads them from the environment.
+    env:
+      DATABASE_URL: postgresql://eventify:eventify_dev_pw@localhost:5434/eventify?schema=public
+      PORT: 3100
+      WEB_ORIGIN: http://localhost:5173
+      JWT_SECRET: ci-only-secret-that-is-long-enough-32chars
+      JWT_EXPIRES_IN_DAYS: 7
+      COOKIE_SECURE: false
+      HOLD_MINUTES: 5
+      MAX_SEATS_PER_BOOKING: 6
+      SERVICE_FEE_PER_TICKET: 10000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+
+      # No npm workspaces (the dev drive is exFAT), so each app installs on its own.
+      - name: Install
+        run: |
+          npm ci --ignore-scripts
+          npm --prefix apps/api ci
+          npm --prefix apps/web ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Prisma client and migrations
+        run: |
+          npm --prefix apps/api run prisma:generate
+          npm --prefix apps/api run prisma:deploy
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: API e2e tests (seat races, payment retry)
+        run: npm --prefix apps/api run test:e2e
+
+      - name: Build
+        run: npm run build

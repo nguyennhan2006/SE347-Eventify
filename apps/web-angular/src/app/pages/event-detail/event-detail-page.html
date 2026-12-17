@@ -1,0 +1,277 @@
+<ng-template #seatsBar let-left let-capacity="capacity">
+  @let sold = soldPercent(left, capacity);
+  <div class="seats-bar">
+    <div class="seats-text">
+      <span
+        >Còn <strong>{{ left }}</strong>/{{ capacity }} ghế</span
+      >
+      <span>Đã bán {{ sold }}%</span>
+    </div>
+    <div
+      class="track"
+      role="progressbar"
+      [attr.aria-valuenow]="sold"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Tỉ lệ ghế đã bán"
+    >
+      <div class="bar" [style.--sold]="sold + '%'"></div>
+    </div>
+  </div>
+</ng-template>
+
+@if (event(); as e) {
+  <section class="hero">
+    <!-- Same view-transition-name as the clicked card's cover: the browser morphs one into the other. -->
+    <app-event-cover
+      class="hero-cover vt-cover"
+      [event]="e"
+      [eager]="true"
+      [style.view-transition-name]="'event-cover'"
+    />
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a routerLink="/explore">Khám phá</a>
+        <svg lucideChevronRight aria-hidden="true"></svg>
+        <a routerLink="/explore" [queryParams]="{ category: e.category.slug }">{{
+          e.category.name
+        }}</a>
+      </nav>
+      <h1>{{ e.title }}</h1>
+      @if (e.subtitle) {
+        <p class="subtitle">{{ e.subtitle }}</p>
+      }
+      <div class="meta">
+        @if (e.nextSessionAt) {
+          <span>
+            <svg lucideCalendarDays aria-hidden="true"></svg>
+            {{ formatTime(e.nextSessionAt) }} · {{ formatDateLong(e.nextSessionAt) }}
+            @if (e.sessionCount > 1) {
+              (+{{ e.sessionCount - 1 }} suất)
+            }
+          </span>
+        }
+        @if (e.venueName) {
+          <span><svg lucideMapPin aria-hidden="true"></svg> {{ e.venueName }}, {{ e.city }}</span>
+        }
+      </div>
+      <app-follow-button class="hero-follow" [eventId]="e.id" />
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="main">
+      @if (e.lineup.length) {
+        <section aria-labelledby="lineup-title">
+          <h2 id="lineup-title">Đội hình nghệ sĩ</h2>
+          <app-lineup [lineup]="e.lineup" (revealDue)="res.reload()" />
+        </section>
+      }
+
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">Giới thiệu</h2>
+        <div class="about">
+          @for (p of paragraphs(); track $index) {
+            <p>{{ p }}</p>
+          }
+        </div>
+        @if (e.tags.length) {
+          <ul class="tags" aria-label="Thẻ">
+            @for (t of e.tags; track t) {
+              <li class="tag"><svg lucideTag aria-hidden="true"></svg> {{ t }}</li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (tierSession(); as s) {
+        <section aria-labelledby="tiers-title">
+          <h2 id="tiers-title">Chọn trải nghiệm</h2>
+          <p class="muted tier-for">
+            Hạng vé suất {{ formatTime(s.startsAt) }} · {{ formatDateLong(s.startsAt) }}
+          </p>
+          <ul class="tier-cards">
+            @for (t of s.ticketTypes; track t.id) {
+              @let fan = t.name === 'VIP' && e.lineup.length > 0;
+              <li class="surface-card tier-card" [class.fan]="fan" [style.--tier]="t.color">
+                @if (fan) {
+                  <span class="ribbon"
+                    ><svg lucideSparkles aria-hidden="true"></svg> Fan Experience</span
+                  >
+                }
+                <h3>{{ t.name }}</h3>
+                <p class="tier-price">{{ formatVnd(t.price) }}</p>
+                <ul class="perks">
+                  @for (p of perks(t); track p) {
+                    <li><svg lucideCheck aria-hidden="true"></svg> {{ p }}</li>
+                  }
+                </ul>
+                <p class="left" [class.out]="t.remaining === 0">
+                  {{ t.remaining === 0 ? 'Hết vé' : 'Còn ' + t.remaining + '/' + t.total + ' vé' }}
+                </p>
+              </li>
+            }
+          </ul>
+          @if (blockedLabel(s); as blocked) {
+            <button type="button" class="btn btn-outline" disabled>{{ blocked }}</button>
+          } @else {
+            <a class="btn btn-gradient" [routerLink]="['/sessions', s.id, 'seats']">
+              <svg lucideArmchair aria-hidden="true"></svg> Chọn ghế theo hạng
+            </a>
+          }
+        </section>
+      }
+
+      <section id="sessions" aria-labelledby="sessions-title">
+        <h2 id="sessions-title">Lịch diễn</h2>
+        @if (e.sessions.length === 0) {
+          <p class="muted">Chưa có suất diễn nào được mở.</p>
+        } @else {
+          <ul class="sessions">
+            @for (s of e.sessions; track s.id) {
+              @let badge = dateBadge(s.startsAt);
+              @let blocked = blockedLabel(s);
+              <li class="surface-card session">
+                <div class="date-badge">
+                  <strong>{{ badge.day }}</strong>
+                  <span>{{ badge.month }}</span>
+                </div>
+                <div class="session-body">
+                  <p class="when">
+                    {{ formatTime(s.startsAt) }} · {{ formatDateLong(s.startsAt) }}
+                  </p>
+                  <p class="line">
+                    <svg lucideMapPin aria-hidden="true"></svg>
+                    {{ s.venue.name }}, {{ s.venue.address }}, {{ s.venue.city }}
+                  </p>
+                  @if (s.doorsOpenAt) {
+                    <p class="line">
+                      <svg lucideDoorOpen aria-hidden="true"></svg> Mở cửa lúc
+                      {{ formatTime(s.doorsOpenAt) }}
+                    </p>
+                  }
+                  @if (clashWith(s); as c) {
+                    <p class="line clash">
+                      <svg lucideCircleAlert aria-hidden="true"></svg>
+                      Trùng giờ với
+                      <a [routerLink]="['/events', c.event.slug]">{{ c.event.title }}</a> ({{
+                        formatTime(c.busyFrom)
+                      }}
+                      - {{ formatTime(c.busyUntil) }}) bạn đã
+                      {{ c.relation === 'HOLD' ? 'giữ ghế' : 'có vé' }}
+                    </p>
+                  }
+                  <ul class="tiers" aria-label="Hạng vé">
+                    @for (t of s.ticketTypes; track t.id) {
+                      <li [attr.title]="t.description">
+                        <span class="swatch" [style.background]="t.color"></span>
+                        <strong>{{ t.name }}</strong>
+                        <span class="muted">{{ formatVnd(t.price) }}</span>
+                        @if (t.remaining === 0) {
+                          <span class="out">hết</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                  <div class="session-bar">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        seatsBar;
+                        context: { $implicit: s.seatsLeft, capacity: s.capacity }
+                      "
+                    />
+                  </div>
+                </div>
+                <div class="session-cta">
+                  <p class="muted">{{ priceRange(s) }}</p>
+                  @if (blocked) {
+                    <button type="button" class="btn btn-outline" disabled>{{ blocked }}</button>
+                  } @else {
+                    <a class="btn btn-gradient" [routerLink]="['/sessions', s.id, 'seats']">
+                      <svg lucideArmchair aria-hidden="true"></svg> Chọn ghế
+                    </a>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="surface-card side-card">
+        <div>
+          <p class="muted small">Giá vé từ</p>
+          <p class="price">{{ e.priceFrom !== null ? formatVnd(e.priceFrom) : 'Đang cập nhật' }}</p>
+        </div>
+        @if (totals().capacity > 0) {
+          <ng-container
+            *ngTemplateOutlet="
+              seatsBar;
+              context: { $implicit: totals().left, capacity: totals().capacity }
+            "
+          />
+        }
+        @if (bookable(); as b) {
+          <a class="btn btn-gradient btn-block" [routerLink]="['/sessions', b.id, 'seats']">
+            <svg lucideArmchair aria-hidden="true"></svg> Chọn ghế ngay
+          </a>
+        } @else {
+          <button type="button" class="btn btn-outline btn-block" disabled>
+            Hiện không có suất mở bán
+          </button>
+        }
+        @if (e.sessions.length > 1) {
+          <a href="#sessions" class="to-sessions">Xem {{ e.sessions.length }} suất diễn</a>
+        }
+        <dl class="info">
+          <div>
+            <span class="info-icon"><svg lucideUserRound aria-hidden="true"></svg></span>
+            <div>
+              <dt>Đơn vị tổ chức</dt>
+              <dd>{{ e.organizerName }}</dd>
+            </div>
+          </div>
+          @if (e.durationMinutes) {
+            <div>
+              <span class="info-icon"><svg lucideClock aria-hidden="true"></svg></span>
+              <div>
+                <dt>Thời lượng</dt>
+                <dd>{{ e.durationMinutes }} phút</dd>
+              </div>
+            </div>
+          }
+          <div>
+            <span class="info-icon"><svg lucideShieldAlert aria-hidden="true"></svg></span>
+            <div>
+              <dt>Độ tuổi</dt>
+              <dd>{{ e.ageLimit ? 'Từ ' + e.ageLimit + ' tuổi trở lên' : 'Mọi lứa tuổi' }}</dd>
+            </div>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+
+  <!-- @defer: the related-events component (code + request) loads only once this spot scrolls into view. -->
+  <div class="related">
+    @defer (on viewport) {
+      <app-related-events [category]="e.category.slug" [exclude]="e.id" />
+    } @placeholder {
+      <div class="skeleton" style="height: 18rem"></div>
+    }
+  </div>
+} @else if (res.error(); as err) {
+  <div class="page page-narrow">
+    <div class="empty" style="margin-top: 3rem">
+      <svg lucideSearchX aria-hidden="true"></svg>
+      <h2>Không tìm thấy sự kiện</h2>
+      <p>{{ errorMessage(err) }}</p>
+      <a routerLink="/explore" class="btn btn-primary">Khám phá sự kiện khác</a>
+    </div>
+  </div>
+} @else {
+  <p class="spinner" role="status">Đang tải...</p>
+}

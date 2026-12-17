@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "removeComments": true,
+    "outDir": "./dist",
+    "paths": {
+      "@eventify/contracts": ["../../packages/contracts/src/index.d.ts"]
+    },
+    "types": ["node", "jest"]
+  },
+  "include": ["src", "test", "prisma"]
+}

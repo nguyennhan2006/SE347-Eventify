@@ -1,0 +1,117 @@
+<header class="header glass">
+  <div class="container header-inner">
+    <a routerLink="/" class="logo" aria-label="Eventify - trang chủ">
+      <img src="favicon.svg" alt="" width="32" height="32" />
+      <span>Event<span class="text-gradient">ify</span></span>
+    </a>
+
+    <nav aria-label="Điều hướng chính">
+      <a routerLink="/explore" routerLinkActive="active" class="nav-link">
+        <svg lucideCompass aria-hidden="true"></svg>
+        <span>Khám phá</span>
+      </a>
+      <a routerLink="/artists" routerLinkActive="active" class="nav-link">
+        <svg lucideMicVocal aria-hidden="true"></svg>
+        <span>Nghệ sĩ</span>
+      </a>
+      @if (user()) {
+        <a routerLink="/me/timeline" routerLinkActive="active" class="nav-link">
+          <svg lucideCalendarClock aria-hidden="true"></svg>
+          <span>Lịch</span>
+          @if (timeline.soon(); as n) {
+            <b class="badge" [attr.aria-label]="n + ' mốc trong 24 giờ tới'">{{ n }}</b>
+          }
+        </a>
+        <a routerLink="/me/tickets" routerLinkActive="active" class="nav-link">
+          <svg lucideTicket aria-hidden="true"></svg>
+          <span>Vé của tôi</span>
+        </a>
+      }
+    </nav>
+
+    @if (user(); as u) {
+      <button type="button" class="avatar" popovertarget="user-menu" aria-label="Tài khoản">
+        {{ initials() }}
+      </button>
+      <!-- Popover API: opens/closes, light-dismiss and Esc without any JS.
+           Anchor positioning places it under the avatar and flips it when space runs out. -->
+      <div id="user-menu" #menu popover class="menu glass">
+        <p class="menu-name">{{ u.fullName }}</p>
+        <p class="menu-email">{{ u.email }}</p>
+        <hr />
+        <a routerLink="/me/tickets" class="menu-item" (click)="menu.hidePopover()">
+          <svg lucideTicket aria-hidden="true"></svg> Vé của tôi
+        </a>
+        <button
+          type="button"
+          class="menu-item"
+          popovertarget="user-menu"
+          popovertargetaction="hide"
+          (click)="logout()"
+        >
+          <svg lucideLogOut aria-hidden="true"></svg> Đăng xuất
+        </button>
+      </div>
+    } @else if (!meLoading()) {
+      <a routerLink="/login" class="btn btn-sm btn-primary login-link">
+        <svg lucideLogIn aria-hidden="true"></svg> Đăng nhập
+      </a>
+    }
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="about">
+      <a routerLink="/" class="logo">
+        <img src="favicon.svg" alt="" width="32" height="32" />
+        <span>Event<span class="text-gradient">ify</span></span>
+      </a>
+      <p>
+        Khám phá sự kiện, chọn đúng chỗ ngồi trên sơ đồ ghế và nhận vé điện tử ngay sau khi thanh
+        toán.
+      </p>
+    </div>
+    <div>
+      <h2>Khám phá</h2>
+      <ul>
+        <li><a routerLink="/explore" [queryParams]="{ category: 'am-nhac' }">Âm nhạc</a></li>
+        <li><a routerLink="/explore" [queryParams]="{ category: 'san-khau' }">Sân khấu</a></li>
+        <li><a routerLink="/explore" [queryParams]="{ category: 'hoi-thao' }">Hội thảo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Đồ án SE347</h2>
+      <p>
+        Bản Angular của Eventify, dùng chung API NestJS với bản React. Dữ liệu là dữ liệu mẫu, thanh
+        toán là cổng giả lập.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<ol #toastList popover="manual" class="toasts" aria-live="polite">
+  @for (t of toasts.items(); track t.id) {
+    <li class="toast glass" [class]="t.tone" animate.enter="toast-in" animate.leave="toast-out">
+      @switch (t.tone) {
+        @case ('success') {
+          <svg lucideCircleCheck aria-hidden="true"></svg>
+        }
+        @case ('info') {
+          <svg lucideInfo aria-hidden="true"></svg>
+        }
+        @default {
+          <svg lucideCircleAlert aria-hidden="true"></svg>
+        }
+      }
+      <span>{{ t.text }}</span>
+      <button type="button" class="glass-press" aria-label="Đóng" (click)="toasts.dismiss(t.id)">
+        <svg lucideX aria-hidden="true"></svg>
+      </button>
+    </li>
+  }
+</ol>

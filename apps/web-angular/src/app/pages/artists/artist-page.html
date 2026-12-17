@@ -1,0 +1,101 @@
+@if (artist(); as a) {
+  <section class="hero" [style.--h]="a.accentHue">
+    <img class="backdrop" [src]="a.imageUrl" alt="" />
+    <div class="hero-inner">
+      <img class="portrait" [src]="a.imageUrl" [alt]="'Ảnh minh họa cho ' + a.name" />
+      <div class="hero-text">
+        <nav aria-label="Breadcrumb" class="crumbs">
+          <a routerLink="/artists">Nghệ sĩ</a>
+          <svg lucideChevronRight aria-hidden="true"></svg>
+          <a routerLink="/artists" [queryParams]="{ genre: a.genre }">{{ a.genre }}</a>
+        </nav>
+        <h1>{{ a.name }}</h1>
+        <p class="role">{{ a.genre }} · {{ a.role }}</p>
+        <p class="stats">
+          <span
+            ><strong>{{ a.followerCount }}</strong> người theo dõi</span
+          >
+          <span
+            ><strong>{{ a.upcomingCount }}</strong> show sắp tới</span
+          >
+        </p>
+        <app-follow-button [artistId]="a.id" />
+      </div>
+    </div>
+  </section>
+
+  <div class="page body">
+    <section aria-labelledby="shows-title">
+      <h2 id="shows-title">Show sắp tới</h2>
+      @if (events.hasValue()) {
+        @if (events.value().data.length) {
+          <div class="event-grid">
+            @for (e of events.value().data; track e.id; let i = $index) {
+              <app-event-card [event]="e" [eager]="i < 4" />
+            }
+          </div>
+        } @else {
+          <div class="empty">
+            <svg lucideCalendarX aria-hidden="true"></svg>
+            <h3>Chưa có show nào được công bố</h3>
+            <p>Theo dõi {{ a.name }} để biết ngay khi có show mới.</p>
+          </div>
+        }
+      } @else {
+        <div class="skeleton" style="height: 18rem"></div>
+      }
+    </section>
+
+    <div class="two">
+      <section class="surface-card" aria-labelledby="bio-title">
+        <h2 id="bio-title">Giới thiệu</h2>
+        @for (p of bio(); track $index) {
+          <p class="bio">{{ p }}</p>
+        }
+        @if (a.highlights.length) {
+          <h3>Dấu ấn</h3>
+          <ul class="highlights">
+            @for (h of a.highlights; track h) {
+              <li><svg lucideStar aria-hidden="true"></svg> {{ h }}</li>
+            }
+          </ul>
+        }
+      </section>
+      <section class="surface-card" aria-labelledby="songs-title">
+        <h2 id="songs-title">Bài hát nổi bật</h2>
+        <ol class="songs">
+          @for (s of a.songs; track s; let i = $index) {
+            <li>
+              <span class="n">{{ i + 1 }}</span>
+              <svg lucideMusic aria-hidden="true"></svg>
+              {{ s }}
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    @if (similar().length) {
+      <section aria-labelledby="similar-title">
+        <h2 id="similar-title">Có thể bạn cũng thích</h2>
+        <div class="artist-grid">
+          @for (s of similar(); track s.id) {
+            <app-artist-card [artist]="s" />
+          }
+        </div>
+      </section>
+    }
+    <p class="note">Nghệ sĩ, tiểu sử và bài hát là dữ liệu demo. Ảnh minh họa từ Unsplash.</p>
+  </div>
+} @else if (res.error(); as err) {
+  <div class="page page-narrow">
+    <div class="empty" style="margin-top: 3rem">
+      <svg lucideSearchX aria-hidden="true"></svg>
+      <h2>Không tìm thấy nghệ sĩ</h2>
+      <p>{{ errorMessage(err) }}</p>
+      <a routerLink="/artists" class="btn btn-primary">Xem các nghệ sĩ khác</a>
+    </div>
+  </div>
+} @else {
+  <p class="spinner" role="status">Đang tải...</p>
+}

@@ -1,0 +1,324 @@
+@if (b(); as b) {
+  @if (b.status === 'HELD' && msLeft() > 0) {
+    <div class="page checkout">
+      <div class="top">
+        <a class="back-link" [routerLink]="['/sessions', b.session.id, 'seats']">
+          <svg lucideArrowLeft aria-hidden="true"></svg> Đổi ghế
+        </a>
+        <app-stepper [current]="1" />
+      </div>
+      <h1>Thanh toán</h1>
+
+      <div class="layout">
+        <form novalidate (submit)="onSubmit($event)" class="form">
+          <section class="surface-card block" aria-labelledby="buyer-title">
+            <h2 id="buyer-title">Thông tin người nhận vé</h2>
+            <div class="form-row">
+              <label for="fullName">Họ và tên</label>
+              <input id="fullName" class="field" autocomplete="name" [formField]="f.fullName" />
+              @if (err(f.fullName); as m) {
+                <p class="error">{{ m }}</p>
+              }
+            </div>
+            <div class="two">
+              <div class="form-row">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  class="field"
+                  type="email"
+                  autocomplete="email"
+                  [formField]="f.email"
+                />
+                @if (err(f.email); as m) {
+                  <p class="error">{{ m }}</p>
+                } @else {
+                  <p class="hint">Dùng để tra cứu đơn hàng.</p>
+                }
+              </div>
+              <div class="form-row">
+                <label for="phone">Số điện thoại</label>
+                <input
+                  id="phone"
+                  class="field"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  placeholder="0901234567"
+                  [formField]="f.phone"
+                />
+                @if (err(f.phone); as m) {
+                  <p class="error">{{ m }}</p>
+                }
+              </div>
+            </div>
+          </section>
+
+          <section class="surface-card block" aria-labelledby="voucher-title">
+            <div class="block-head">
+              <h2 id="voucher-title">Ưu đãi</h2>
+              @if (wallet().length) {
+                <span class="muted">{{ usable() }} mã dùng được</span>
+              }
+            </div>
+            @if (wallet().length) {
+              <ul class="wallet" aria-label="Mã giảm giá cho sự kiện này">
+                @for (v of wallet(); track v.code) {
+                  @let on = applied()?.code === v.code;
+                  <li>
+                    <button
+                      type="button"
+                      class="stub"
+                      [class.on]="on"
+                      [disabled]="!!v.problem"
+                      [attr.aria-pressed]="on"
+                      (click)="pickVoucher(v)"
+                    >
+                      <span class="stub-value">{{ valueLabel(v) }}</span>
+                      <span class="stub-body">
+                        <strong>{{ v.title }}</strong>
+                        <small>{{ voucherNote(v) }}</small>
+                        <code>{{ v.code }}</code>
+                      </span>
+                      @if (on) {
+                        <svg lucideCheck class="stub-badge stamp" aria-hidden="true"></svg>
+                      } @else if (!v.problem && v.remaining <= 10) {
+                        <span class="stub-badge left">Còn {{ v.remaining }}</span>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            <div class="code-row">
+              <label for="voucher" class="sr-only">Mã giảm giá</label>
+              <input
+                #codeEl
+                id="voucher"
+                class="field"
+                placeholder="Nhập mã giảm giá"
+                maxlength="32"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                [attr.aria-invalid]="!!voucherError()"
+                aria-describedby="voucher-msg"
+                (keydown.enter)="$event.preventDefault(); applyCode(codeEl)"
+                (input)="voucherError.set(null)"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost"
+                [disabled]="checking()"
+                (click)="applyCode(codeEl)"
+              >
+                @if (checking()) {
+                  <span class="btn-spinner"></span>
+                }
+                Áp dụng
+              </button>
+            </div>
+            <p id="voucher-msg" class="error" role="alert">{{ voucherError() }}</p>
+            @if (applied(); as v) {
+              <div class="applied stamp">
+                <svg lucideTicketPercent aria-hidden="true"></svg>
+                <span
+                  ><code>{{ v.code }}</code> · giảm {{ formatVnd(v.discount) }}</span
+                >
+                <button
+                  type="button"
+                  class="remove"
+                  aria-label="Bỏ mã giảm giá"
+                  (click)="applied.set(null)"
+                >
+                  <svg lucideX aria-hidden="true"></svg>
+                </button>
+              </div>
+            }
+          </section>
+
+          <section class="surface-card block" aria-labelledby="pay-title">
+            <h2 id="pay-title">Phương thức thanh toán</h2>
+            <div class="methods" role="radiogroup" aria-label="Phương thức thanh toán">
+              @for (m of methods; track m.value) {
+                @let checked = model().method === m.value;
+                <label class="method" [class.checked]="checked" [style.--tint]="m.tint">
+                  @if (checked) {
+                    <span class="hl" aria-hidden="true"></span>
+                  }
+                  <input
+                    type="radio"
+                    name="method"
+                    class="sr-only"
+                    [value]="m.value"
+                    [checked]="checked"
+                    (change)="pickMethod(m.value)"
+                  />
+                  <span class="method-top">
+                    <span class="method-icon"
+                      ><svg [lucideIcon]="m.icon" aria-hidden="true"></svg
+                    ></span>
+                    <span class="radio" aria-hidden="true"></span>
+                  </span>
+                  <strong>{{ m.label }}</strong>
+                  <small>{{ m.note }}</small>
+                </label>
+              }
+            </div>
+
+            @if (model().method === 'CARD') {
+              <div class="form-row" animate.enter="reveal">
+                <label for="cardNumber">Số thẻ</label>
+                <input
+                  id="cardNumber"
+                  class="field mono"
+                  inputmode="numeric"
+                  autocomplete="cc-number"
+                  placeholder="4242 4242 4242 4242"
+                  maxlength="19"
+                  [value]="model().cardNumber"
+                  (input)="onCardInput($event)"
+                  (blur)="f.cardNumber().markAsTouched()"
+                />
+                @if (err(f.cardNumber); as m) {
+                  <p class="error">{{ m }}</p>
+                } @else {
+                  <p class="hint">
+                    Cổng thử nghiệm: thẻ đuôi 0002 luôn bị từ chối, số khác đều thành công.
+                  </p>
+                }
+              </div>
+            } @else {
+              <p class="mock-note" animate.enter="reveal">
+                Đây là cổng thanh toán giả lập: bấm thanh toán để mô phỏng xác nhận trên ứng dụng.
+              </p>
+            }
+
+            @if (declined()) {
+              <div class="alert" role="alert" animate.enter="reveal">
+                <svg lucideCircleAlert aria-hidden="true"></svg>
+                <div>
+                  <p><strong>Thanh toán bị từ chối</strong></p>
+                  <p class="muted">
+                    Ghế vẫn được giữ cho bạn. Hãy thử thẻ khác hoặc chọn ví điện tử.
+                  </p>
+                </div>
+              </div>
+            }
+          </section>
+
+          <button
+            type="submit"
+            class="btn btn-gradient btn-block btn-lg"
+            [disabled]="f().submitting()"
+          >
+            @if (f().submitting()) {
+              <span class="btn-spinner"></span>
+            } @else {
+              <svg lucideLockKeyhole aria-hidden="true"></svg>
+            }
+            Thanh toán an toàn
+          </button>
+        </form>
+
+        <aside class="side">
+          <div class="timer" [class]="tone()">
+            <svg lucideTimer aria-hidden="true"></svg>
+            <div>
+              <p class="muted">Ghế của bạn được giữ trong</p>
+              <span class="sr-only" aria-live="polite">Còn {{ minutesLeft() }} phút</span>
+            </div>
+            <p class="clock" aria-hidden="true">{{ formatCountdown(msLeft()) }}</p>
+          </div>
+
+          <section class="surface-card summary" aria-labelledby="summary-title">
+            <div class="summary-head">
+              <app-event-cover class="thumb" [event]="b.event" />
+              <div>
+                <h2 id="summary-title">{{ b.event.title }}</h2>
+                <p class="line">
+                  <svg lucideCalendarDays aria-hidden="true"></svg>
+                  {{ formatTime(b.session.startsAt) }} · {{ formatDateLong(b.session.startsAt) }}
+                </p>
+                <p class="line">
+                  <svg lucideMapPin aria-hidden="true"></svg> {{ b.session.venue.name }}
+                </p>
+              </div>
+            </div>
+            <ul class="items">
+              @for (it of b.items; track it.sessionSeatId) {
+                <li>
+                  <span class="dot" [style.background]="it.ticketTypeColor"></span>
+                  <span class="item-name"
+                    >{{ it.sectionName }} · {{ it.seatLabel }}
+                    <small>· {{ it.ticketTypeName }}</small></span
+                  >
+                  <span>{{ formatVnd(it.unitPrice) }}</span>
+                </li>
+              }
+            </ul>
+            <dl class="totals">
+              <div>
+                <dt>Tạm tính ({{ b.items.length }} vé)</dt>
+                <dd>{{ formatVnd(b.subtotal) }}</dd>
+              </div>
+              <div>
+                <dt>Phí dịch vụ</dt>
+                <dd>{{ formatVnd(b.serviceFee) }}</dd>
+              </div>
+              @if (applied(); as v) {
+                <div class="discount" animate.enter="reveal" animate.leave="fold">
+                  <dt>
+                    Giảm giá <code>{{ v.code }}</code>
+                  </dt>
+                  <dd>−{{ formatVnd(v.discount) }}</dd>
+                </div>
+              }
+              <div class="grand">
+                <dt>Tổng thanh toán</dt>
+                <dd>{{ formatVnd(shownTotal()) }}</dd>
+              </div>
+            </dl>
+            <div class="summary-foot">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm btn-block"
+                [disabled]="releasing() || f().submitting()"
+                (click)="cancelHold()"
+              >
+                Hủy giữ ghế
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  } @else if (b.status !== 'CONFIRMED') {
+    <div class="page page-narrow">
+      <div class="empty" style="margin-top: 3rem">
+        <svg lucideHourglass aria-hidden="true"></svg>
+        <h2>Hết thời gian giữ ghế</h2>
+        <p>
+          Ghế đã được trả lại cho người khác chọn. Bạn có thể chọn lại, nhiều ghế có thể vẫn còn
+          trống.
+        </p>
+        <a class="btn btn-primary" [routerLink]="['/sessions', b.session.id, 'seats']"
+          >Chọn lại ghế</a
+        >
+      </div>
+    </div>
+  } @else {
+    <p class="spinner" role="status">Đang mở đơn hàng...</p>
+  }
+} @else if (booking.error(); as failure) {
+  <div class="page page-narrow">
+    <div class="empty" style="margin-top: 3rem">
+      <svg lucideSearchX aria-hidden="true"></svg>
+      <h2>Không tìm thấy lượt giữ ghế</h2>
+      <p>{{ errorMessage(failure) }}</p>
+      <a routerLink="/me/tickets" class="btn btn-primary">Xem vé của tôi</a>
+    </div>
+  </div>
+} @else {
+  <p class="spinner" role="status">Đang tải...</p>
+}

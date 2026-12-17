@@ -1,0 +1,53 @@
+@let t = ticket();
+<article [class.large]="large()" [attr.aria-label]="'Vé ' + t.event.title + ', ghế ' + t.seatLabel">
+  <div class="band" [style.background]="t.ticketTypeColor"></div>
+  <div class="details">
+    <div class="head">
+      <div>
+        <p class="type">{{ t.ticketTypeName }}</p>
+        <h3>{{ t.event.title }}</h3>
+      </div>
+      <span class="tag" [class]="status().tone">{{ status().label }}</span>
+    </div>
+    <dl class="grid">
+      <div class="facts">
+        <dt>Ngày</dt>
+        <dd>{{ formatDateShort(t.session.startsAt) }}</dd>
+      </div>
+      <div class="facts">
+        <dt>Giờ</dt>
+        <dd>{{ formatTime(t.session.startsAt) }}</dd>
+      </div>
+      <div class="facts">
+        <dt>Khu vực</dt>
+        <dd>{{ t.sectionName }}</dd>
+      </div>
+      <div class="facts">
+        <dt>Ghế</dt>
+        <dd>{{ seat() }}</dd>
+      </div>
+    </dl>
+    <p class="venue">
+      <svg lucideMapPin aria-hidden="true"></svg> {{ t.session.venue.name }},
+      {{ t.session.venue.city }}
+    </p>
+  </div>
+
+  <!-- Tear line with punched notches (circles in the page colour). -->
+  <div class="tear" aria-hidden="true"></div>
+
+  <div class="qr-part">
+    <div class="qr" [class.used]="t.status !== 'VALID'">
+      <svg
+        [attr.viewBox]="'0 0 ' + qr().size + ' ' + qr().size"
+        shape-rendering="crispEdges"
+        role="img"
+        [attr.aria-label]="'Mã QR vé ' + t.code"
+      >
+        <path [attr.d]="qr().d" fill="#0b0a14" />
+      </svg>
+    </div>
+    <p class="code">{{ t.code }}</p>
+    <p class="order">Đơn {{ t.orderCode }} · {{ formatVnd(t.price) }}</p>
+  </div>
+</article>
