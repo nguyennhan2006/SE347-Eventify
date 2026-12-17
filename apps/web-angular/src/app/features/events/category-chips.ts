@@ -51,7 +51,6 @@ import { categoryIcon } from './event-utils';
       gap: 0.5rem;
       overflow-x: auto;
       padding-bottom: 0.25rem;
-      scrollbar-width: thin;
     }
     .chip {
       position: relative;

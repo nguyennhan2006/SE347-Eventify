@@ -104,6 +104,37 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    /* No text highlighting on the page; form fields stay selectable so typing still works. */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  /* Scrollbars are a thin line: no track, no arrows; brighter under the mouse. */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-soft);
+  }
+  /* Firefox has no ::-webkit-scrollbar: its thinnest standard scrollbar instead. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+    }
   }
   h1,
   h2,
