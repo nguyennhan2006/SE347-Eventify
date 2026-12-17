@@ -4,7 +4,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-2xl);
   background:
-    radial-gradient(120% 90% at 50% 0%, rgb(124 58 237 / 0.16), transparent 60%),
+    radial-gradient(120% 90% at 50% 0%, rgb(from var(--color-primary) r g b / 0.16), transparent 60%),
     var(--color-surface);
 }
 .scroller {
@@ -119,7 +119,7 @@
       cursor: default;
     }
     &.on {
-      background: rgb(124 58 237 / 0.45);
+      background: rgb(from var(--color-primary) r g b / 0.45);
       color: var(--color-fg);
     }
     & svg {
@@ -135,7 +135,7 @@
   display: none;
   padding: 0.25rem 0.625rem;
   border-radius: 0.5rem;
-  background: rgb(26 25 41 / 0.8);
+  background: rgb(from var(--color-surface-2) r g b / 0.8);
   font-size: 0.75rem;
   color: var(--color-subtle);
   pointer-events: none;
@@ -150,7 +150,7 @@
   max-width: 15rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-xl);
-  --glass-bg: rgb(28 26 46 / 0.62);
+  --glass-bg: rgb(from var(--color-surface-2) r g b / 0.62);
   font-size: 0.75rem;
   pointer-events: none;
   translate: -50% -100%;

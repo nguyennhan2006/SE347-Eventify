@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-bottom: 1px solid rgb(44 43 66 / 0.6);
+  border-bottom: 1px solid rgb(from var(--color-line) r g b / 0.6);
 }
 .hero-cover {
   position: absolute;
@@ -15,8 +15,8 @@
   z-index: -1;
   background: linear-gradient(
     180deg,
-    rgb(11 10 20 / 0.35) 0%,
-    rgb(11 10 20 / 0.75) 55%,
+    rgb(from var(--color-bg) r g b / 0.35) 0%,
+    rgb(from var(--color-bg) r g b / 0.75) 55%,
     var(--color-bg) 100%
   );
 }
@@ -143,7 +143,7 @@
     border-color 200ms,
     translate 400ms var(--ease-spring);
   &:hover {
-    border-color: rgb(124 58 237 / 0.45);
+    border-color: rgb(from var(--color-primary) r g b / 0.45);
     translate: 0 -2px;
   }
   @media (width >= 640px) {
@@ -159,7 +159,7 @@
   width: 4rem;
   padding: 0.625rem 0;
   border-radius: var(--radius-2xl);
-  background: rgb(124 58 237 / 0.15);
+  background: rgb(from var(--color-primary) r g b / 0.15);
   color: var(--color-primary-soft);
   line-height: 1;
   & strong {
@@ -276,7 +276,7 @@
   height: 100%;
   width: var(--sold);
   border-radius: inherit;
-  background: linear-gradient(90deg, #7c3aed, #f43f5e);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-highlight));
   animation: grow 900ms 200ms var(--ease-out) backwards;
 }
 @keyframes grow {
@@ -381,7 +381,7 @@
   &.fan {
     border-color: var(--tier);
     background:
-      radial-gradient(circle at 100% 0, rgb(244 63 94 / 0.18), transparent 55%),
+      radial-gradient(circle at 100% 0, rgb(from var(--color-highlight) r g b / 0.18), transparent 55%),
       var(--color-surface);
   }
 }
@@ -394,8 +394,8 @@
   gap: 0.3rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: rgb(244 63 94 / 0.18);
-  color: #fda4af;
+  background: rgb(from var(--color-highlight) r g b / 0.18);
+  color: var(--color-highlight-soft);
   font-size: 0.7rem;
   font-weight: 700;
   & svg {

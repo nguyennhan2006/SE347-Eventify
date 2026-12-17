@@ -1,9 +1,9 @@
 .hero {
-  border-bottom: 1px solid rgb(44 43 66 / 0.6);
+  border-bottom: 1px solid rgb(from var(--color-line) r g b / 0.6);
   background:
-    radial-gradient(60% 80% at 15% 10%, rgb(124 58 237 / 0.45), transparent 60%),
-    radial-gradient(50% 70% at 85% 20%, rgb(236 72 153 / 0.32), transparent 60%),
-    radial-gradient(40% 60% at 50% 100%, rgb(244 63 94 / 0.18), transparent 70%), var(--color-bg);
+    radial-gradient(60% 80% at 15% 10%, rgb(from var(--color-primary) r g b / 0.45), transparent 60%),
+    radial-gradient(50% 70% at 85% 20%, rgb(from var(--color-accent) r g b / 0.32), transparent 60%),
+    radial-gradient(40% 60% at 50% 100%, rgb(from var(--color-highlight) r g b / 0.18), transparent 70%), var(--color-bg);
   overflow: hidden;
 }
 .hero-inner {
@@ -170,7 +170,7 @@ h1 {
   padding: 0.5rem 1rem;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 999px;
-  background: rgb(19 18 31 / 0.9);
+  background: rgb(from var(--color-surface) r g b / 0.9);
   box-shadow: var(--shadow-glow);
   font-size: 0.875rem;
   white-space: nowrap;
@@ -189,7 +189,7 @@ h1 {
   padding: 0.5rem;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: var(--radius-2xl);
-  background: rgb(19 18 31 / 0.8);
+  background: rgb(from var(--color-surface) r g b / 0.8);
   box-shadow: var(--shadow-glow);
   backdrop-filter: blur(20px);
   @media (width >= 768px) {
@@ -270,7 +270,7 @@ h1 {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: var(--radius-xl);
-  background: rgb(124 58 237 / 0.15);
+  background: rgb(from var(--color-primary) r g b / 0.15);
   color: var(--color-primary-soft);
   transition:
     background 150ms,
@@ -372,7 +372,7 @@ h1 {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #7c3aed, #f43f5e);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-highlight));
   color: white;
   & svg {
     width: 1.25rem;

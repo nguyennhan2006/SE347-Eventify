@@ -17,12 +17,12 @@
     >
       <defs>
         <linearGradient id="stage-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#a78bfa" />
-          <stop offset="1" stop-color="#5b21b6" />
+          <stop offset="0" style="stop-color: var(--color-primary-soft)" />
+          <stop offset="1" style="stop-color: var(--color-primary-hover)" />
         </linearGradient>
         <radialGradient id="stage-glow">
-          <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.45" />
-          <stop offset="1" stop-color="#8b5cf6" stop-opacity="0" />
+          <stop offset="0" style="stop-color: var(--color-primary)" stop-opacity="0.45" />
+          <stop offset="1" style="stop-color: var(--color-primary)" stop-opacity="0" />
         </radialGradient>
       </defs>
       <g [attr.transform]="transform()">
@@ -83,8 +83,8 @@
                 width="24"
                 height="18"
                 rx="5"
-                [attr.fill]="it.fill"
-                [attr.stroke]="it.selected ? it.color : 'none'"
+                [style.fill]="it.fill"
+                [style.stroke]="it.selected ? it.color : 'none'"
                 [attr.stroke-width]="it.selected ? 2.5 : 0"
               />
               <rect
@@ -93,7 +93,7 @@
                 width="20"
                 height="4"
                 rx="2"
-                [attr.fill]="it.selected ? it.color : it.fill"
+                [style.fill]="it.selected ? it.color : it.fill"
                 [attr.opacity]="it.selectable ? 0.8 : 0.6"
               />
               @if (it.selected) {
@@ -101,7 +101,7 @@
                   class="check"
                   d="M-5.5 -2.5 l3.6 3.6 l7 -7.2"
                   fill="none"
-                  [attr.stroke]="it.color"
+                  [style.stroke]="it.color"
                   stroke-width="2.8"
                   stroke-linecap="round"
                   stroke-linejoin="round"

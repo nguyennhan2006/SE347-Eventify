@@ -67,7 +67,7 @@ import { LucideCheck } from '@lucide/angular';
       &.active {
         background: white;
         color: var(--color-bg);
-        box-shadow: 0 0 0 4px rgb(124 58 237 / 0.4);
+        box-shadow: 0 0 0 4px rgb(from var(--color-primary) r g b / 0.4);
         animation: pop-in 400ms 250ms var(--ease-spring) backwards;
       }
     }

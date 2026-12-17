@@ -67,14 +67,14 @@ const METHODS = [
     label: 'Thẻ ngân hàng',
     note: 'Visa, Mastercard, JCB',
     icon: LucideCreditCard,
-    tint: '#a78bfa',
+    tint: 'var(--color-primary-soft)',
   },
   {
     value: 'MOMO',
     label: 'Ví MoMo',
     note: 'Xác nhận trên ứng dụng',
     icon: LucideWallet,
-    tint: '#ec4899',
+    tint: 'var(--color-accent)',
   },
   {
     value: 'VNPAY',

@@ -58,7 +58,7 @@
     }
     &.today {
       border-color: var(--color-primary);
-      background: rgb(124 58 237 / 0.14);
+      background: rgb(from var(--color-primary) r g b / 0.14);
     }
   }
 }
@@ -133,7 +133,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--color-highlight);
-    box-shadow: 0 0 0 4px rgb(244 63 94 / 0.25);
+    box-shadow: 0 0 0 4px rgb(from var(--color-highlight) r g b / 0.25);
     animation: pulse-soft 1.8s infinite;
   }
   &::after {
@@ -198,14 +198,14 @@
   }
 }
 .entry:hover .card {
-  border-color: rgb(124 58 237 / 0.5);
+  border-color: rgb(from var(--color-primary) r g b / 0.5);
 }
 .soft .card {
   border-color: rgb(245 158 11 / 0.4);
 }
 .hard .card {
-  border-color: rgb(244 63 94 / 0.55);
-  box-shadow: 0 10px 30px -14px rgb(244 63 94 / 0.6);
+  border-color: rgb(from var(--color-highlight) r g b / 0.55);
+  box-shadow: 0 10px 30px -14px rgb(from var(--color-highlight) r g b / 0.6);
 }
 .thumb {
   position: relative;
@@ -239,7 +239,7 @@
   gap: 0.5rem;
 }
 .rel.TICKET {
-  background: rgb(124 58 237 / 0.2);
+  background: rgb(from var(--color-primary) r g b / 0.2);
   color: var(--color-primary-soft);
 }
 .rel.HOLD {
@@ -247,8 +247,8 @@
   color: var(--color-warning);
 }
 .rel.FAVORITE {
-  background: rgb(244 63 94 / 0.13);
-  color: #fb7185;
+  background: rgb(from var(--color-highlight) r g b / 0.13);
+  color: var(--color-highlight-soft);
 }
 .stage {
   display: inline-flex;
@@ -325,9 +325,9 @@
     text-decoration-color: var(--color-subtle);
   }
   & .next {
-    border-color: rgb(167 139 250 / 0.7);
-    background: rgb(124 58 237 / 0.16);
-    box-shadow: 0 0 14px -2px rgb(124 58 237 / 0.5);
+    border-color: rgb(from var(--color-primary-soft) r g b / 0.7);
+    background: rgb(from var(--color-primary) r g b / 0.16);
+    box-shadow: 0 0 14px -2px rgb(from var(--color-primary) r g b / 0.5);
     color: var(--color-fg);
   }
 }
@@ -352,8 +352,8 @@
     text-underline-offset: 2px;
   }
   &.hard {
-    background: rgb(244 63 94 / 0.12);
-    color: #fb7185;
+    background: rgb(from var(--color-highlight) r g b / 0.12);
+    color: var(--color-highlight-soft);
     animation: shake 450ms 500ms;
   }
 }
@@ -366,7 +366,7 @@
 .countdown {
   font-variant-numeric: tabular-nums;
   &.danger {
-    color: #fecdd3;
+    color: var(--color-highlight-soft);
   }
 }
 

@@ -65,14 +65,14 @@ h1 {
   padding: 0.25rem 0.75rem;
   border: 0;
   border-radius: 999px;
-  background: rgb(124 58 237 / 0.15);
+  background: rgb(from var(--color-primary) r g b / 0.15);
   color: var(--color-primary-soft);
   cursor: pointer;
   transition:
     background-color 150ms,
     scale 150ms var(--ease-out);
   &:hover {
-    background: rgb(124 58 237 / 0.25);
+    background: rgb(from var(--color-primary) r g b / 0.25);
   }
   &:active {
     scale: 0.95;

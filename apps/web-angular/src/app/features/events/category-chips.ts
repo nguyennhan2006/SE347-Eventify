@@ -96,7 +96,7 @@ import { categoryIcon } from './event-utils';
       z-index: -1;
       border: 1px solid var(--color-primary);
       border-radius: inherit;
-      background: rgb(124 58 237 / 0.2);
+      background: rgb(from var(--color-primary) r g b / 0.2);
       view-transition-name: category-pill;
     }
     .count {

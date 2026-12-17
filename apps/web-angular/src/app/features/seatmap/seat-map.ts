@@ -15,7 +15,7 @@ import { Glass, REFRACTS } from '../../shared/glass';
 import { isSelectable, sectionNameOf } from './selection';
 import { clampView, IDENTITY, MAX_ZOOM, MIN_ZOOM, type View, zoomAt } from './viewport';
 
-const TAKEN_FILL = '#34324b';
+const TAKEN_FILL = 'var(--color-seat-taken)';
 const DRAG_THRESHOLD_PX = 4;
 
 interface Hover {
@@ -66,7 +66,7 @@ export class SeatMap {
     const layout = this.layout();
     return this.seats().map((seat) => {
       const type = types.get(seat.ticketTypeId);
-      const color = type?.color ?? '#a78bfa';
+      const color = type?.color ?? 'var(--color-primary-soft)';
       const selectable = isSelectable(seat);
       const isSelected = selected.has(seat.id);
       const state = !selectable ? 'đã có người đặt' : isSelected ? 'đang chọn' : 'còn trống';

@@ -48,7 +48,7 @@ import { Timeline } from '../../core/timeline';
       padding: 0 1rem;
       border: 1px solid rgb(255 255 255 / 0.18);
       border-radius: 999px;
-      background: rgb(11 10 20 / 0.45);
+      background: rgb(from var(--color-bg) r g b / 0.45);
       backdrop-filter: blur(10px);
       color: var(--color-fg);
       font-size: 0.875rem;
@@ -58,7 +58,7 @@ import { Timeline } from '../../core/timeline';
         border-color 200ms,
         scale 300ms var(--ease-spring);
       &:hover {
-        border-color: rgb(251 113 133 / 0.6);
+        border-color: rgb(from var(--color-highlight-soft) r g b / 0.6);
       }
       &:active {
         scale: 0.94;
@@ -70,11 +70,17 @@ import { Timeline } from '../../core/timeline';
           fill 200ms,
           color 200ms;
       }
+      /* Followed = solid brand fill + white heart, like a pressed primary button.
+         A pink heart on a pink theme would melt into the page. */
       &.on {
-        border-color: rgb(244 63 94 / 0.5);
-        background: rgb(244 63 94 / 0.16);
+        border-color: transparent;
+        background: var(--color-primary);
+        box-shadow: 0 6px 16px -6px rgb(from var(--color-primary) r g b / 0.8);
+        color: #fff;
+        &:hover {
+          background: var(--color-primary-hover);
+        }
         & svg {
-          color: #fb7185;
           fill: currentColor;
         }
       }
@@ -110,8 +116,8 @@ export class FollowButton {
       });
       btn.animate(
         [
-          { boxShadow: '0 0 0 0 rgb(244 63 94 / 0.55)' },
-          { boxShadow: '0 0 0 14px rgb(244 63 94 / 0)' },
+          { boxShadow: '0 0 0 0 rgb(from var(--color-primary) r g b / 0.6)' },
+          { boxShadow: '0 0 0 14px rgb(from var(--color-primary) r g b / 0)' },
         ],
         { duration: 600, easing: 'ease-out' },
       );

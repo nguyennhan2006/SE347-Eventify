@@ -45,7 +45,7 @@ import { FollowButton } from '../events/follow-button';
         inset: 0;
         background: linear-gradient(
           to top,
-          rgb(11 10 20 / 0.95),
+          rgb(from var(--color-bg) r g b / 0.95),
           hsl(var(--h) 60% 20% / 0.35) 55%,
           transparent
         );

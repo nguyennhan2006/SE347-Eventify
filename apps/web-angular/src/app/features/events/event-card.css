@@ -19,7 +19,7 @@
   &:hover,
   &:focus-visible {
     translate: 0 -4px;
-    border-color: rgb(124 58 237 / 0.5);
+    border-color: rgb(from var(--color-primary) r g b / 0.5);
   }
   &:hover img {
     scale: 1.05;

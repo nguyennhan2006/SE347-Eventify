@@ -106,7 +106,7 @@
   z-index: -1;
   border: 1px solid var(--color-primary);
   border-radius: inherit;
-  background: rgb(124 58 237 / 0.1);
+  background: rgb(from var(--color-primary) r g b / 0.1);
   view-transition-name: pay-highlight;
 }
 .method-top {
@@ -142,7 +142,7 @@
   background: var(--color-primary);
   box-shadow:
     0 0 0 2px var(--color-surface-2),
-    0 0 0 4px rgb(124 58 237 / 0.3);
+    0 0 0 4px rgb(from var(--color-primary) r g b / 0.3);
 }
 .mock-note {
   padding: 0.75rem 1rem;
@@ -176,9 +176,9 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid rgb(124 58 237 / 0.4);
+  border: 1px solid rgb(from var(--color-primary) r g b / 0.4);
   border-radius: var(--radius-2xl);
-  background: rgb(124 58 237 / 0.1);
+  background: rgb(from var(--color-primary) r g b / 0.1);
   font-size: 0.875rem;
   transition:
     border-color 300ms,
@@ -199,8 +199,8 @@
   }
   /* The class arrives once, so the shake plays once; the icon keeps pulsing. */
   &.danger {
-    border-color: rgb(244 63 94 / 0.6);
-    background: rgb(244 63 94 / 0.1);
+    border-color: rgb(from var(--color-highlight) r g b / 0.6);
+    background: rgb(from var(--color-highlight) r g b / 0.1);
     animation: shake 350ms;
     & > svg {
       color: var(--color-highlight);
@@ -349,7 +349,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
   background:
-    linear-gradient(135deg, rgb(124 58 237 / 0.18), rgb(236 72 153 / 0.08)), var(--color-surface-2);
+    linear-gradient(135deg, rgb(from var(--color-primary) r g b / 0.18), rgb(from var(--color-accent) r g b / 0.08)), var(--color-surface-2);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -374,7 +374,7 @@
   &.on {
     border-color: var(--color-primary);
     background:
-      linear-gradient(135deg, rgb(124 58 237 / 0.42), rgb(236 72 153 / 0.22)),
+      linear-gradient(135deg, rgb(from var(--color-primary) r g b / 0.42), rgb(from var(--color-accent) r g b / 0.22)),
       var(--color-surface-2);
   }
   &:disabled {
@@ -422,7 +422,7 @@
   &.left {
     padding: 0 0.5rem;
     border-radius: 999px;
-    background: rgb(244 63 94 / 0.18);
+    background: rgb(from var(--color-highlight) r g b / 0.18);
     font-size: 0.6875rem;
     font-weight: 700;
     color: var(--color-highlight);

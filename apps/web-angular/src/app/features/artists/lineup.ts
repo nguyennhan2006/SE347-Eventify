@@ -98,7 +98,7 @@ const DAY = 86_400_000;
       border: 1px dashed var(--color-line-strong);
       border-radius: var(--radius-2xl);
       background:
-        radial-gradient(circle at 50% 35%, rgb(124 58 237 / 0.35), transparent 60%),
+        radial-gradient(circle at 50% 35%, rgb(from var(--color-primary) r g b / 0.35), transparent 60%),
         var(--color-surface);
     }
     .q {
@@ -110,7 +110,7 @@ const DAY = 86_400_000;
       font-size: clamp(3.25rem, 10vw, 6rem);
       font-weight: 800;
       line-height: 1;
-      color: rgb(167 139 250 / 0.5);
+      color: rgb(from var(--color-primary-soft) r g b / 0.5);
       animation: pulse 2.4s ease-in-out infinite;
     }
     @keyframes pulse {
@@ -128,7 +128,7 @@ const DAY = 86_400_000;
       justify-self: start;
       padding: 0.15rem 0.55rem;
       border-radius: 999px;
-      background: rgb(124 58 237 / 0.25);
+      background: rgb(from var(--color-primary) r g b / 0.25);
       color: var(--color-primary-soft);
       font-size: 0.7rem;
       font-weight: 700;

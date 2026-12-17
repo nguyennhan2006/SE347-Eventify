@@ -118,7 +118,7 @@ function splitTickets(tickets: TicketDto[], now: number) {
       animation: row-in 400ms var(--ease-out) backwards;
       animation-delay: calc(min(var(--i, 0), 8) * 50ms);
       &:hover {
-        border-color: rgb(124 58 237 / 0.5);
+        border-color: rgb(from var(--color-primary) r g b / 0.5);
         translate: 4px 0;
       }
       @media (width < 480px) {
