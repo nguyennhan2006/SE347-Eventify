@@ -205,6 +205,7 @@ h1 {
 }
 .cell {
   position: relative;
+  --field-pad: 2.5rem;
   & > svg {
     position: absolute;
     left: 0.875rem;

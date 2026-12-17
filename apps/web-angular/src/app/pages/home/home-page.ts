@@ -27,12 +27,14 @@ import { ArtistCard } from '../../features/artists/artist-card';
 import { EventCard } from '../../features/events/event-card';
 import { EventCover } from '../../features/events/event-cover';
 import { categoryIcon } from '../../features/events/event-utils';
+import { DateField } from '../../shared/date-field';
 
 const list = (query: string) => `${API}/events?${query}`;
 
 @Component({
   selector: 'app-home-page',
   imports: [
+    DateField,
     RouterLink,
     EventCard,
     ArtistCard,
