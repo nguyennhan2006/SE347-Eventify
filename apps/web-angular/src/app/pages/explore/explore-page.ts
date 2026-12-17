@@ -12,7 +12,6 @@ import type { CategoryDto, DataEnvelope, EventSummaryDto, Paginated } from '@eve
 import {
   LucideChevronLeft,
   LucideChevronRight,
-  LucideSearch,
   LucideSearchX,
   LucideX,
 } from '@lucide/angular';
@@ -20,6 +19,7 @@ import { API, cleanParams, errorMessage } from '../../core/api';
 import { DATE_PRESETS, matchPreset, presetRange, type DatePreset } from '../../core/date-presets';
 import { CategoryChips } from '../../features/events/category-chips';
 import { EventCard } from '../../features/events/event-card';
+import { SearchBox } from '../../features/events/search-box';
 import { isSort, PAGE_SIZE, pageItems, SORTS } from './explore-utils';
 
 type Patch = Record<string, string | null>;
@@ -29,9 +29,9 @@ type Patch = Record<string, string | null>;
   imports: [
     CategoryChips,
     EventCard,
+    SearchBox,
     LucideChevronLeft,
     LucideChevronRight,
-    LucideSearch,
     LucideSearchX,
     LucideX,
   ],
@@ -128,13 +128,6 @@ export class ExplorePage {
       queryParamsHandling: 'merge',
       replaceUrl: !keepPage,
     });
-  }
-
-  protected onSearch(event: SubmitEvent): void {
-    event.preventDefault();
-    const form = event.target as HTMLFormElement;
-    const value = String(new FormData(form).get('q') ?? '').trim();
-    this.update({ q: value || null });
   }
 
   protected onDate(value: string): void {

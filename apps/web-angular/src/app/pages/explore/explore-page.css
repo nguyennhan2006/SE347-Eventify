@@ -24,23 +24,6 @@ h1 {
     grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 }
-.search {
-  position: relative;
-  & svg {
-    position: absolute;
-    top: 50%;
-    left: 0.875rem;
-    width: 1rem;
-    height: 1rem;
-    translate: 0 -50%;
-    color: var(--color-subtle);
-    pointer-events: none;
-  }
-  & .field {
-    padding-left: 2.5rem;
-  }
-}
-
 .chips-row {
   margin-top: 1rem;
 }

@@ -11,18 +11,7 @@
   </header>
 
   <div class="surface-card filters">
-    <form role="search" class="search" (submit)="onSearch($event)">
-      <label for="explore-q" class="sr-only">Tìm theo tên sự kiện, nghệ sĩ, địa điểm</label>
-      <svg lucideSearch aria-hidden="true"></svg>
-      <input
-        id="explore-q"
-        name="q"
-        type="search"
-        class="field"
-        placeholder="Tìm sự kiện, nghệ sĩ... (Enter)"
-        [value]="q() ?? ''"
-      />
-    </form>
+    <app-search-box [value]="q() ?? ''" (query)="update({ q: $event || null })" />
 
     <select
       class="field"
