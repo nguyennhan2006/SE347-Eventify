@@ -17,6 +17,29 @@ export interface ArtistSeed {
 }
 
 export const ARTISTS: ArtistSeed[] = [
+  // First in the list: the seed's follow odds fall with the index, so the star has the most fans.
+  {
+    slug: 'vu-khai',
+    name: 'Vũ Khải',
+    genre: 'V-Pop · R&B',
+    role: 'Ca sĩ · Nhạc sĩ',
+    hue: 265,
+    image: '1429962714451-bb934ecdc4ec',
+    bio: 'Vũ Khải tự viết, tự hoà âm và tự dàn dựng vũ đạo cho gần như mọi ca khúc của mình. Từ một video quay bằng điện thoại trong phòng trọ, "Hành tinh song song" trở thành bài hát được nghe nhiều nhất năm và câu hát "mình ở hai hành tinh song song" phủ kín mạng xã hội.\n\nLive Tour 2027 là lần đầu Vũ Khải mang ban nhạc 20 người, sân khấu LED 270° và 300 drone lên sân khấu nhà thi đấu.',
+    highlights: [
+      'MV "Hành tinh song song" đạt 100 triệu lượt xem sau 3 tuần (giả lập)',
+      'Nghệ sĩ có lượt nghe nhạc số cao nhất năm (giả lập)',
+      'Live Tour 2027 mở thêm đêm 2 vì đêm 1 bán quá nhanh (giả lập)',
+    ],
+    songs: [
+      'Hành tinh song song',
+      'Đừng tắt đèn',
+      'Cứ để anh lo',
+      'Lỡ hẹn mùa hạ',
+      'Thủy tinh (feat. KAIA)',
+      '2 giờ sáng',
+    ],
+  },
   {
     slug: 'kaia',
     name: 'KAIA',
@@ -30,7 +53,13 @@ export const ARTISTS: ArtistSeed[] = [
       '3 bài hát top 10 bảng xếp hạng nhạc số',
       'Tour "Neon Heart" ba thành phố',
     ],
-    songs: ['Neon Heart', 'Thành phố không ngủ', 'Gọi tên em', 'Mưa sao băng'],
+    songs: [
+      'Neon Heart',
+      'Thành phố không ngủ',
+      'Thủy tinh (feat. Vũ Khải)',
+      'Gọi tên em',
+      'Mưa sao băng',
+    ],
   },
   {
     slug: 'lam-phong',
@@ -163,6 +192,11 @@ export const ARTISTS: ArtistSeed[] = [
 type LineupSeed = [string, LineupRole, ([days: number, hour: number] | undefined)?];
 
 export const LINEUPS: Record<string, LineupSeed[]> = {
+  'vu-khai-live-tour-2027': [
+    ['vu-khai', 'HEADLINER'],
+    ['kaia', 'SPECIAL_GUEST', [3, 20]],
+    ['mikan', 'GUEST'],
+  ],
   'saigon-neon-festival-2027': [
     ['kaia', 'HEADLINER'],
     ['nova', 'FEATURED'],

@@ -97,6 +97,8 @@ interface EventSeed {
   image: string;
   tags: string[];
   prices: [number, number, number];
+  /** Share of seats already sold per tier; SOLD_RATE when omitted. */
+  soldRate?: [number, number, number];
   sessions: SessionSeed[];
   durationMinutes: number;
   ageLimit?: number;
@@ -105,6 +107,26 @@ interface EventSeed {
 }
 
 const EVENTS: EventSeed[] = [
+  {
+    slug: 'vu-khai-live-tour-2027',
+    title: 'Vũ Khải Live Tour 2027: Hành Tinh Song Song',
+    subtitle: 'V-Pop · R&B · Drone show',
+    category: 'am-nhac',
+    venue: 'arena',
+    hue: 265,
+    image: '1540039155733-5bb30b53aa14',
+    tags: ['concert', 'v-pop', 'live tour', 'drone show'],
+    prices: [2_500_000, 1_500_000, 800_000],
+    soldRate: [0.92, 0.8, 0.62],
+    sessions: [
+      { days: 16, hour: 20 },
+      { days: 17, hour: 20, saleOpens: [3, 12] },
+    ],
+    durationMinutes: 180,
+    organizer: 'lightbox',
+    description:
+      'Đêm diễn lớn nhất trong sự nghiệp Vũ Khải: 22 ca khúc, ban nhạc 20 người, sân khấu LED 270° và 300 drone vẽ "hành tinh song song" trên bầu trời Ninh Kiều.\n\nĐêm 2 được mở thêm vì vé đêm 1 bán quá nhanh. Khán giả hạng VIP được xem soundcheck và nhận lightstick có chữ ký. Một khách mời bí mật sẽ được công bố trước đêm diễn.',
+  },
   {
     slug: 'dem-nhac-anh-trang',
     title: 'Đêm Nhạc Ánh Trăng',
@@ -714,6 +736,7 @@ const DEMO_TICKETS: [string, number, number, boolean][] = [
   ['dem-thanh-ca-giang-sinh', 0, 2, false],
 ];
 const DEMO_FOLLOWS = [
+  'vu-khai-live-tour-2027',
   'saigon-neon-festival-2027',
   'electric-dreams-night',
   'indie-night-nhung-ke-mong-mo',
@@ -941,7 +964,10 @@ async function main() {
           sessionId: session.id,
           seatId: seat.id,
           ticketTypeId: session.ticketTypes[seat.tier].id,
-          status: random() < SOLD_RATE[seat.tier] ? SeatStatus.SOLD : SeatStatus.AVAILABLE,
+          status:
+            random() < (e.soldRate ?? SOLD_RATE)[seat.tier]
+              ? SeatStatus.SOLD
+              : SeatStatus.AVAILABLE,
         })),
       });
       sessionsOf.set(e.slug, [...(sessionsOf.get(e.slug) ?? []), session.id]);
@@ -1026,11 +1052,13 @@ async function main() {
   await prisma.artistFollow.createMany({
     data: [
       ...fans.flatMap((fan) =>
-        ARTISTS.filter((_, i) => random() < 0.55 - i * 0.035).map((a) => ({
+        // ARTISTS[0] is the star of the seed: most fans follow them.
+        ARTISTS.filter((_, i) => random() < (i === 0 ? 0.85 : 0.55 - i * 0.035)).map((a) => ({
           userId: fan.id,
           artistId: artistId[a.slug],
         })),
       ),
+      { userId: demo.id, artistId: artistId['vu-khai'] },
       { userId: demo.id, artistId: artistId['kaia'] },
       { userId: demo.id, artistId: artistId['song-dem'] },
     ],
