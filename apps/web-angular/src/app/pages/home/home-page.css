@@ -12,13 +12,14 @@
   gap: 2.5rem;
   max-width: 80rem;
   margin-inline: auto;
-  padding: 3.5rem 1rem 4rem;
+  /* Bottom padding stays small: .sections below adds its own 3.5rem after the border. */
+  padding: 3.5rem 1rem 2.5rem;
   @media (width >= 640px) {
     padding-inline: 1.5rem;
   }
   @media (width >= 1024px) {
     grid-template-columns: 1.1fr 1fr;
-    padding-block: 5rem 6rem;
+    padding-block: 5rem 3rem;
   }
 }
 .kicker {
