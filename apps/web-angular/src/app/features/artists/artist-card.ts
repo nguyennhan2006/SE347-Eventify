@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ArtistRefDto, ArtistSummaryDto } from '@eventify/contracts';
+import { Tilt } from '../../shared/tilt';
 import { FollowButton } from '../events/follow-button';
 
 /** Portrait card linking to the artist's profile; lists and lineups both use it. */
 @Component({
   selector: 'app-artist-card',
   imports: [RouterLink, FollowButton],
+  hostDirectives: [Tilt],
   template: `
     @let a = artist();
     <a class="card" [routerLink]="['/artists', a.slug]" [style.--h]="a.accentHue">
@@ -64,7 +66,11 @@ import { FollowButton } from '../events/follow-button';
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: scale 500ms var(--ease-out);
+      /* Slides against the tilt (shared/tilt.ts) so the portrait seems to sit deeper. */
+      translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -6px);
+      transition:
+        scale 500ms var(--ease-out),
+        translate 300ms var(--ease-out);
     }
     .info {
       position: absolute;

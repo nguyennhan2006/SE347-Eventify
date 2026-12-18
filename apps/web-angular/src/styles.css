@@ -831,3 +831,33 @@ html:active-view-transition-type(same-page) {
   }
 }
 
+/* ---------- 3D tilt cards (app/shared/tilt.ts sets .tilting and --px / --py) ---------- */
+@layer components {
+  .tilt {
+    position: relative;
+    transition: transform 300ms var(--ease-out);
+    /* Glare spot under the pointer, over the whole card; clicks pass through. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: var(--radius-2xl);
+      background: radial-gradient(
+        circle at calc((var(--px, 0) + 1) * 50%) calc((var(--py, 0) + 1) * 50%),
+        rgb(255 255 255 / 0.2),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 300ms;
+      pointer-events: none;
+    }
+  }
+  /* Transform only while hovered: idle cards stay flat (no 3D layer for every card). */
+  .tilting {
+    transform: perspective(900px) rotateX(calc(var(--py) * -7deg)) rotateY(calc(var(--px) * 7deg));
+    &::after {
+      opacity: 1;
+    }
+  }
+}

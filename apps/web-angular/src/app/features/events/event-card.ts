@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { EventSummaryDto } from '@eventify/contracts';
 import { LucideFlame, LucideMapPin } from '@lucide/angular';
 import { accentGradient, dateBadge, formatTime, formatVnd } from '../../core/format';
+import { Tilt } from '../../shared/tilt';
 import { isSellingFast } from './event-utils';
 
 @Component({
@@ -10,6 +11,7 @@ import { isSellingFast } from './event-utils';
   imports: [RouterLink, LucideFlame, LucideMapPin],
   templateUrl: './event-card.html',
   styleUrl: './event-card.css',
+  hostDirectives: [Tilt],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventCard {
