@@ -2,6 +2,23 @@
 
 Nhánh `exp/EVT-04-ux-3d`, tách từ `feature/EVT-02-micro-interactions` (17/12/2026). Làm trước trên `apps/web-angular`; ý nào giữ lại thì chép sang `apps/web` / `apps/web-rose`.
 
+**Đã làm:** #1 thẻ nghiêng theo chuột (`apps/web-angular/src/app/shared/tilt.ts`).
+
+## Prototype trên Vercel
+
+https://eventify-prototype.vercel.app (project `eventify-prototype`, tài khoản Vercel nguyennhan2006; deploy 18/12/2026).
+
+Bản **chỉ xem**: không có API, dữ liệu là ảnh chụp API local lúc deploy. Đăng nhập, giữ ghế, thanh toán đều báo lỗi. Bộ lọc ở trang Khám phá chạy trên trình duyệt, gần giống API (lọc ngày chỉ xét suất gần nhất). Ngày diễn giữ nguyên như lúc chụp, nên deploy lại sau khi `npm run db:seed` nếu cần mốc "tối nay" đúng.
+
+Deploy lại (cần API :3100 và `npm start` của web-angular :5174 đang chạy):
+
+```bash
+cd apps/web-angular
+PLAYWRIGHT_CORE=<đường dẫn playwright-core> npm run prototype   # build + chụp dữ liệu vào dist/prototype/browser
+cd dist/prototype/browser
+npx vercel link --yes --project eventify-prototype && npx vercel deploy --prod --yes
+```
+
 ## Nguyên tắc
 
 - **CSS 3D trước** (`perspective`, `transform-style: preserve-3d`, `rotateX/Y`, `translateZ`, `animation-timeline: view()`): không thêm thư viện. Chỉ dùng Three.js cho đúng một ý cần WebGL thật, và tải lười (`import()` theo route).
