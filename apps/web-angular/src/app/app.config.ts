@@ -1,8 +1,9 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 
 import { routes } from './app.routes';
+import { STATIC_DATA } from './core/static-data';
 
 // No zone.js (Angular 21 default): signals tell Angular exactly what to re-render.
 export const appConfig: ApplicationConfig = {
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
         },
       }),
     ),
-    provideHttpClient(withFetch()),
+    // STATIC_DATA is empty except in the `prototype` build (static hosting, saved data).
+    provideHttpClient(withFetch(), withInterceptors(STATIC_DATA)),
   ],
 };

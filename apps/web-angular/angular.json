@@ -54,6 +54,15 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "prototype": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/static-data.ts",
+                  "with": "src/app/core/static-data.prototype.ts"
+                }
+              ],
+              "outputPath": "dist/prototype"
             }
           },
           "defaultConfiguration": "production"

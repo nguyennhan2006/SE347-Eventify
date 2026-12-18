@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "prototype": "ng build -c production,prototype && node scripts/prototype-data.mjs"
   },
   "private": true,
   "packageManager": "npm@11.6.3",
