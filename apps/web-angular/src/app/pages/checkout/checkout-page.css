@@ -347,7 +347,12 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xl);
   background:
-    linear-gradient(135deg, rgb(from var(--color-primary) r g b / 0.18), rgb(from var(--color-accent) r g b / 0.08)), var(--color-surface-2);
+    linear-gradient(
+      135deg,
+      rgb(from var(--color-primary) r g b / 0.18),
+      rgb(from var(--color-accent) r g b / 0.08)
+    ),
+    var(--color-surface-2);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -372,7 +377,11 @@
   &.on {
     border-color: var(--color-primary);
     background:
-      linear-gradient(135deg, rgb(from var(--color-primary) r g b / 0.42), rgb(from var(--color-accent) r g b / 0.22)),
+      linear-gradient(
+        135deg,
+        rgb(from var(--color-primary) r g b / 0.42),
+        rgb(from var(--color-accent) r g b / 0.22)
+      ),
       var(--color-surface-2);
   }
   &:disabled {

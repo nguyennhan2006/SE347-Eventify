@@ -1,9 +1,22 @@
 .hero {
   border-bottom: 1px solid rgb(from var(--color-line) r g b / 0.6);
   background:
-    radial-gradient(60% 80% at 15% 10%, rgb(from var(--color-primary) r g b / 0.45), transparent 60%),
-    radial-gradient(50% 70% at 85% 20%, rgb(from var(--color-accent) r g b / 0.32), transparent 60%),
-    radial-gradient(40% 60% at 50% 100%, rgb(from var(--color-highlight) r g b / 0.18), transparent 70%), var(--color-bg);
+    radial-gradient(
+      60% 80% at 15% 10%,
+      rgb(from var(--color-primary) r g b / 0.45),
+      transparent 60%
+    ),
+    radial-gradient(
+      50% 70% at 85% 20%,
+      rgb(from var(--color-accent) r g b / 0.32),
+      transparent 60%
+    ),
+    radial-gradient(
+      40% 60% at 50% 100%,
+      rgb(from var(--color-highlight) r g b / 0.18),
+      transparent 70%
+    ),
+    var(--color-bg);
   overflow: hidden;
 }
 .hero-inner {

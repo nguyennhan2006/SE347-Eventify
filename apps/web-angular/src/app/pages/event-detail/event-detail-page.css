@@ -381,7 +381,11 @@
   &.fan {
     border-color: var(--tier);
     background:
-      radial-gradient(circle at 100% 0, rgb(from var(--color-highlight) r g b / 0.18), transparent 55%),
+      radial-gradient(
+        circle at 100% 0,
+        rgb(from var(--color-highlight) r g b / 0.18),
+        transparent 55%
+      ),
       var(--color-surface);
   }
 }

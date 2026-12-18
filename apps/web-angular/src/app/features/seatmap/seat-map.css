@@ -4,7 +4,11 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-2xl);
   background:
-    radial-gradient(120% 90% at 50% 0%, rgb(from var(--color-primary) r g b / 0.16), transparent 60%),
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgb(from var(--color-primary) r g b / 0.16),
+      transparent 60%
+    ),
     var(--color-surface);
 }
 .scroller {

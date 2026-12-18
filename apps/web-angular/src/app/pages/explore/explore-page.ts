@@ -9,12 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CategoryDto, DataEnvelope, EventSummaryDto, Paginated } from '@eventify/contracts';
-import {
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideSearchX,
-  LucideX,
-} from '@lucide/angular';
+import { LucideChevronLeft, LucideChevronRight, LucideSearchX, LucideX } from '@lucide/angular';
 import { API, cleanParams, errorMessage } from '../../core/api';
 import { DATE_PRESETS, matchPreset, presetRange, type DatePreset } from '../../core/date-presets';
 import { CategoryChips } from '../../features/events/category-chips';

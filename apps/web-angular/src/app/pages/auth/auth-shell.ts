@@ -57,8 +57,16 @@ import { LucideArmchair, LucideQrCode, LucideZap } from '@lucide/angular';
       border: 1px solid var(--color-line);
       border-radius: 1.5rem;
       background:
-        radial-gradient(60% 80% at 15% 10%, rgb(from var(--color-primary) r g b / 0.45), transparent 60%),
-        radial-gradient(50% 70% at 85% 20%, rgb(from var(--color-accent) r g b / 0.32), transparent 60%),
+        radial-gradient(
+          60% 80% at 15% 10%,
+          rgb(from var(--color-primary) r g b / 0.45),
+          transparent 60%
+        ),
+        radial-gradient(
+          50% 70% at 85% 20%,
+          rgb(from var(--color-accent) r g b / 0.32),
+          transparent 60%
+        ),
         var(--color-bg);
       @media (width >= 1024px) {
         display: flex;

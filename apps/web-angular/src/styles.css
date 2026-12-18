@@ -246,8 +246,17 @@
   .btn-gradient {
     border: 2px solid transparent;
     background:
-      linear-gradient(100deg, var(--color-primary), var(--color-accent) 55%, var(--color-highlight)) padding-box,
-      conic-gradient(from var(--angle), var(--color-primary-light), var(--color-accent), var(--color-highlight-soft), var(--color-primary), var(--color-primary-light)) border-box;
+      linear-gradient(100deg, var(--color-primary), var(--color-accent) 55%, var(--color-highlight))
+        padding-box,
+      conic-gradient(
+          from var(--angle),
+          var(--color-primary-light),
+          var(--color-accent),
+          var(--color-highlight-soft),
+          var(--color-primary),
+          var(--color-primary-light)
+        )
+        border-box;
     color: #fff;
     box-shadow: var(--shadow-glow);
     &:hover {
@@ -365,7 +374,13 @@
     }
   }
   .text-gradient {
-    background: linear-gradient(100deg, var(--color-primary-light) 0%, var(--color-primary-soft) 35%, var(--color-accent) 70%, var(--color-highlight-soft) 100%);
+    background: linear-gradient(
+      100deg,
+      var(--color-primary-light) 0%,
+      var(--color-primary-soft) 35%,
+      var(--color-accent) 70%,
+      var(--color-highlight-soft) 100%
+    );
     background-clip: text;
     color: transparent;
   }

@@ -75,32 +75,32 @@ type Option =
                 (mousemove)="active.set(i)"
               >
                 @if (o.kind === 'event') {
-                    <span
-                      class="thumb"
-                      [style.background-image]="
-                        o.event.coverImageUrl
-                          ? 'url(' + o.event.coverImageUrl + ')'
-                          : accentGradient(o.event.accentHue)
-                      "
-                    ></span>
-                    <span class="text">
-                      <strong>{{ o.text }}</strong>
-                      <small>
-                        {{ o.event.category.name }}
-                        @if (o.event.nextSessionAt) {
-                          · {{ formatDateShort(o.event.nextSessionAt) }}
-                        }
-                        @if (o.event.city) {
-                          · {{ o.event.city }}
-                        }
-                      </small>
-                    </span>
+                  <span
+                    class="thumb"
+                    [style.background-image]="
+                      o.event.coverImageUrl
+                        ? 'url(' + o.event.coverImageUrl + ')'
+                        : accentGradient(o.event.accentHue)
+                    "
+                  ></span>
+                  <span class="text">
+                    <strong>{{ o.text }}</strong>
+                    <small>
+                      {{ o.event.category.name }}
+                      @if (o.event.nextSessionAt) {
+                        · {{ formatDateShort(o.event.nextSessionAt) }}
+                      }
+                      @if (o.event.city) {
+                        · {{ o.event.city }}
+                      }
+                    </small>
+                  </span>
                 } @else if (o.kind === 'recent') {
-                    <svg lucideHistory class="icon" aria-hidden="true"></svg>
-                    <span class="text">{{ o.text }}</span>
+                  <svg lucideHistory class="icon" aria-hidden="true"></svg>
+                  <span class="text">{{ o.text }}</span>
                 } @else {
-                    <svg lucideSearch class="icon" aria-hidden="true"></svg>
-                    <span class="text">Tìm “{{ o.text }}”</span>
+                  <svg lucideSearch class="icon" aria-hidden="true"></svg>
+                  <span class="text">Tìm “{{ o.text }}”</span>
                 }
               </li>
             }

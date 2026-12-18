@@ -98,7 +98,11 @@ const DAY = 86_400_000;
       border: 1px dashed var(--color-line-strong);
       border-radius: var(--radius-2xl);
       background:
-        radial-gradient(circle at 50% 35%, rgb(from var(--color-primary) r g b / 0.35), transparent 60%),
+        radial-gradient(
+          circle at 50% 35%,
+          rgb(from var(--color-primary) r g b / 0.35),
+          transparent 60%
+        ),
         var(--color-surface);
     }
     .q {
